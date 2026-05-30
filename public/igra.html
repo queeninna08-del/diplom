@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>КонсПресс - Игровой портал</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background: #f9fafb; color: #1f2937; line-height: 1.5; }
+        .wrap { max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; }
+
+        .header {
+            position: fixed; top: 0; left: 0; width: 100%;
+            background: rgba(255,255,255,0.95); backdrop-filter: blur(10px);
+            padding: 1rem 1.5rem; display: flex; justify-content: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05); z-index: 1000;
+        }
+        .header-inner { width: 100%; display: flex; justify-content: space-between; align-items: center; }
+        .logo { display: flex; align-items: center; gap: 0.5rem; text-decoration: none; color: inherit; }
+        .logo-box { width: 2.5rem; height: 2.5rem; background: #dc2626; color: white; display: flex; align-items: center; justify-content: center; border-radius: 0.5rem; font-weight: 700; font-size: 1.25rem; }
+        .logo-text { font-weight: 700; font-size: 1.125rem; }
+        @media (max-width: 640px) { .logo-text { display: none; } }
+        .nav { display: none; gap: 2rem; font-weight: 500; }
+        @media (min-width: 768px) { .nav { display: flex; } }
+        .nav-link { text-decoration: none; color: inherit; transition: color 0.2s; }
+        .nav-link:hover { color: #dc2626; }
+        .profile { cursor: pointer; transition: transform 0.2s; }
+        .profile:hover { transform: scale(1.1); }
+        .profile svg { width: 2rem; height: 2rem; color: #4b5563; }
+
+        main { padding-top: 7rem; padding-bottom: 3rem; }
+        .title { font-size: 1.875rem; font-weight: 700; margin-bottom: 1rem; }
+        .text-gray { color: #4b5563; }
+        .text-xs { font-size: 0.75rem; }
+        .text-white { color: white; }
+        .text-center { text-align: center; }
+        .bold { font-weight: 700; }
+        .mono { font-family: monospace; }
+        .hint { opacity: 0.7; }
+        .key { font-weight: 700; background: rgba(255,255,255,0.2); padding: 0 0.5rem; border-radius: 0.25rem; }
+
+        .flex { display: flex; }
+        .col { flex-direction: column; }
+        .row { flex-direction: row; }
+        .gap { gap: 1rem; }
+        .gap-lg { gap: 2rem; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .flex-wrap { flex-wrap: wrap; }
+        .flex-1 { flex: 1; }
+        .shrink-0 { flex-shrink: 0; }
+        .mt { margin-top: 1rem; }
+        .mb { margin-bottom: 1rem; }
+        @media (min-width: 768px) { .md-row { flex-direction: row; } .md-w-half { width: 50%; } }
+
+        .btn-pill {
+            background: rgba(255,255,255,0.2); padding: 0.5rem 1rem;
+            border-radius: 0.75rem; font-size: 0.875rem; cursor: pointer;
+            transition: background 0.2s; border: none; color: white;
+        }
+        .btn-pill:hover { background: rgba(255,255,255,0.4); }
+        .btn-chip {
+            padding: 0.5rem 1.5rem; border-radius: 9999px;
+            border: 1px solid #d1d5db; background: white;
+            font-weight: 500; cursor: pointer; transition: background 0.2s;
+        }
+        .btn-start {
+            background: #dc2626; color: white; font-weight: 700;
+            padding: 0.75rem 2rem; border-radius: 9999px;
+            border: none; cursor: pointer; transition: all 0.2s;
+        }
+        .btn-start:hover { background: #b91c1c; transform: scale(1.05); }
+        .btn-submit {
+            background: #4338ca; color: white; font-weight: 700;
+            padding: 0.75rem 2rem; border-radius: 0.75rem;
+            border: none; cursor: pointer;
+        }
+        .btn-play { color: white; background: none; border: none; cursor: pointer; }
+        .btn-play svg { width: 2rem; height: 2rem; }
+        .btn-fullscreen { color: white; background: none; border: none; cursor: pointer; margin-left: auto; }
+        .btn-fullscreen svg { width: 1.5rem; height: 1.5rem; }
+        .btn-action {
+            background: #e5e7eb; padding: 0.5rem; border-radius: 0.5rem;
+            font-size: 0.875rem; cursor: pointer; border: none;
+        }
+        .btn-action:hover { background: #d1d5db; }
+
+        .game {
+            background: #2d3748; border-radius: 1.5rem;
+            position: relative; overflow: hidden;
+            aspect-ratio: 16/9; box-shadow: inset 0 0 20px rgba(0,0,0,0.2);
+        }
+        .game canvas { display: block; width: 100%; height: 100%; cursor: pointer; }
+        .game-ui {
+            position: absolute; top: 1rem; left: 1rem;
+            display: flex; gap: 0.5rem;
+            z-index: 20;
+        }
+        .select-wrap { position: relative; }
+        .select-game {
+            appearance: none; background: rgba(0,0,0,0.6);
+            padding: 0.5rem 2rem 0.5rem 1rem; border-radius: 0.75rem;
+            font-size: 0.875rem; cursor: pointer; color: white; border: none;
+        }
+        .select-arrow {
+            pointer-events: none; position: absolute; right: 0.5rem; top: 50%;
+            transform: translateY(-50%); color: white;
+        }
+        .game-controls {
+            position: absolute; bottom: 1.25rem; left: 1.25rem; right: 1.25rem;
+            display: flex; flex-direction: column; gap: 0.625rem;
+            z-index: 20;
+        }
+        .controls-row { display: flex; align-items: center; gap: 1rem; }
+        .progress {
+            flex-grow: 1; height: 4px; background: rgba(255,255,255,0.3);
+            border-radius: 2px; cursor: pointer;
+        }
+        .progress-fill { height: 100%; background: #22c55e; width: 0%; border-radius: 2px; }
+        .timer { color: white; font-size: 0.875rem; font-family: monospace; }
+        .start-screen {
+            position: absolute; inset: 0; background: rgba(0,0,0,0.7);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            color: white; z-index: 15;
+        }
+        .start-title { font-size: 1.875rem; font-weight: 700; margin-bottom: 1rem; }
+        .start-desc { margin-bottom: 1.5rem; text-align: center; max-width: 28rem; }
+
+        .game-selector {
+            position: absolute; top: 1rem; right: 1rem;
+            z-index: 20;
+        }
+        .game-dropdown {
+            background: rgba(0,0,0,0.7); backdrop-filter: blur(8px);
+            border-radius: 0.75rem; padding: 0.5rem;
+        }
+        .game-dropdown select {
+            background: transparent; color: white; border: none;
+            padding: 0.25rem 1.5rem 0.25rem 0.5rem;
+            font-size: 0.875rem; cursor: pointer;
+        }
+        .game-dropdown select option { background: #1f2937; }
+
+        .form-box {
+            background: white; border: 1px solid #e5e7eb;
+            border-radius: 1rem; padding: 2rem;
+        }
+        .form { display: flex; flex-direction: column; gap: 1rem; }
+        .form-input {
+            width: 100%; padding: 0.75rem 1rem; border-radius: 0.75rem;
+            background: #f3f4f6; border: none; outline: none;
+        }
+        .form-row { display: flex; gap: 0.5rem; }
+        .form-check { display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; }
+        .form-note { font-size: 0.75rem; color: #9ca3af; }
+
+        .modal-back {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+            z-index: 2000; display: none; justify-content: center; align-items: center;
+        }
+        .modal-back.active { display: flex; }
+        .modal {
+            background: #1e1e2f; border-radius: 1.5rem; padding: 1.5rem;
+            width: 20rem; color: white;
+        }
+        .modal-title { text-align: center; font-weight: 700; margin-bottom: 1rem; font-size: 1.25rem; }
+        .question-text { font-size: 1rem; margin-bottom: 1.5rem; text-align: center; line-height: 1.4; }
+        .question-options { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.5rem; }
+        .q-option {
+            background: #2d3748; padding: 0.75rem; border-radius: 0.75rem;
+            cursor: pointer; transition: background 0.2s; text-align: center;
+        }
+        .q-option:hover { background: #4a5568; }
+        .q-feedback { text-align: center; font-size: 0.875rem; margin-top: 0.5rem; }
+
+        .footer {
+            background: #1f2937; color: #9ca3af;
+            padding: 2rem 0; text-align: center; font-size: 0.875rem; margin-top: 3rem;
+        }
+        .footer-links { margin-top: 1rem; display: flex; justify-content: center; gap: 1rem; }
+        .footer-links a { color: inherit; text-decoration: none; }
+        .footer-links a:hover { color: white; }
+
+        .hidden { display: none !important; }
+        .w-full { width: 100%; }
+        .jump-counter {
+            position: absolute; bottom: 5rem; right: 1rem;
+            background: rgba(0,0,0,0.6); padding: 0.25rem 0.75rem;
+            border-radius: 1rem; font-size: 0.75rem; color: white;
+            font-family: monospace; z-index: 20;
+        }
+        .stats-panel {
+            position: absolute; top: 1rem; right: 1rem;
+            background: rgba(0,0,0,0.7); backdrop-filter: blur(8px);
+            padding: 0.5rem 1rem; border-radius: 1rem;
+            font-family: monospace; font-size: 0.85rem;
+            display: flex; gap: 1rem; z-index: 20;
+        }
+        .code-editor {
+            background: #0f172a; border-radius: 0.75rem; padding: 1rem;
+            font-family: monospace; font-size: 0.9rem;
+            border: 1px solid #334155; margin-bottom: 1rem;
+        }
+        .code-input {
+            width: 100%; background: transparent; border: none;
+            color: #e2e8f0; font-family: monospace; font-size: 0.9rem;
+            outline: none; resize: vertical;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-inner">
+            <a href="glavnay.html" class="logo"><div class="logo-box">&lt;/&gt;</div><span class="logo-text">КонсПресс</span></a>
+            <nav class="nav"><a href="glavnay.html" class="nav-link">Главная</a><a href="kurs.html" class="nav-link">Курс</a><a href="spesial.html" class="nav-link">Специализация</a><a href="lickab.html" class="nav-link">ДО</a></nav>
+            <div class="profile"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg></div>
+        </div>
+    </header>
+    <main>
+        <div class="wrap flex col gap-lg">
+            <div class="flex gap"><button class="btn-chip">Практика: Web Dev</button><button class="btn-chip">Группа: ИВТ-21</button></div>
+            <div class="game" id="gameContainer">
+                <canvas id="gameCanvas"></canvas>
+                <div class="game-ui"><div class="select-wrap"><select id="difficultySelect" class="select-game"><option value="easy">Лёгкий</option><option value="normal" selected>Нормальный</option><option value="hard">Сложный</option></select><div class="select-arrow"><svg viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/></svg></div></div><button onclick="openProgressModal()" class="btn-pill">Прогресс</button><button onclick="openSettingsModal()" class="btn-pill">Настройки</button></div>
+                <div class="game-selector"><div class="game-dropdown"><select id="gameSelector"><option value="jumper" selected>🎮 Code Jumper (Прыгун)</option><option value="runner">💻 Code Runner (Пиши код)</option></select></div></div>
+                <div id="jumperExtra" class="jump-counter">Прыжков: 0</div>
+                <div id="runnerExtra" class="stats-panel hidden"><div>❤️ <span id="healthDisplay">3</span></div><div>⭐ <span id="scoreDisplay">0</span></div><div>💻 <span id="codePower">100%</span></div></div>
+                <div class="game-controls"><div class="controls-row"><button id="playPauseBtn" onclick="togglePlay()" class="btn-play"><svg id="playIcon" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg><svg id="pauseIcon" class="hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg></button><div class="progress" onclick="seekGame(event)"><div class="progress-fill" id="gameProgress"></div></div><span class="timer mono" id="timer">00:00</span><button onclick="toggleFullscreen()" class="btn-fullscreen"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg></button></div><div class="text-white text-xs hint text-center" id="gameHint">Нажимай <span class="key">ПРОБЕЛ</span> чтобы прыгать (писать код)</div></div>
+                <div id="startScreen" class="start-screen"><h2 class="start-title" id="startTitle">Code Jumper</h2><p class="start-desc" id="startDesc">Ты — функция. Избегай багов (красные квадраты).<br>Каждые 10 прыжков — вопрос по программированию!<br>Нажми ПРОБЕЛ чтобы прыгать.</p><button onclick="startGame()" class="btn-start">Начать отладку</button></div>
+            </div>
+            <div class="form-box"><div class="flex col md-row gap-lg"><div class="md-w-half"><h2 class="title">Хочешь что-то усовершенствовать?</h2><p class="text-gray mb">Смело обращайся в деканат. Если боишься напрямую, не стесняйся - пиши!</p></div><div class="md-w-half"><form class="form"><input type="text" placeholder="Имя" class="form-input"><div class="form-row"><select class="form-input"><option>Группа</option></select><input type="tel" placeholder="Телефон" class="form-input"><input type="email" placeholder="Эл. почта" class="form-input"></div><div class="form-check"><input type="checkbox" id="consent"><label for="consent">Я соглашаюсь на обработку персональных данных</label></div><button type="button" onclick="alert('Заявка отправлена!')" class="btn-submit">Отправить</button><p class="form-note">Нажимая на кнопку, я соглашаюсь с правилами пользования Платформой</p></form></div></div></div>
+        </div>
+    </main>
+    <div id="progressModal" class="modal-back" onclick="closeModal(event, 'progressModal')"><div class="modal"><h3 class="modal-title">Прогресс</h3><div class="progress-wrap"><div class="progress-label"><span>Освоение</span><span id="modalMastery">0%</span></div><div class="progress-track"><div class="progress-done progress-green" id="modalMasteryBar" style="width:0%"></div></div></div><div class="stats"><div class="stat"><div class="stat-label">Очки</div><div class="stat-value" id="modalScore">0</div></div><div class="stat"><div class="stat-label">Оценка</div><div class="stat-value" id="modalGrade">3/5</div></div></div></div></div>
+    <div id="settingsModal" class="modal-back" onclick="closeModal(event, 'settingsModal')"><div class="modal"><h3 class="modal-title">Настройки</h3><div class="audio"><div class="audio-row"><span>Громкость</span><span id="audioValue">80%</span></div><input type="range" id="volumeSlider" class="range" value="80" min="0" max="100"></div><div class="toggles"><button id="musicToggle" class="btn-action">Музыка: Вкл</button><button id="soundToggle" class="btn-action">Звуки: Вкл</button></div></div></div>
+    <div id="questionModal" class="modal-back"><div class="modal"><h3 class="modal-title">📚 Проверка знаний</h3><div id="questionText" class="question-text"></div><div id="questionOptions" class="question-options"></div><div id="questionFeedback" class="q-feedback"></div></div></div>
+    <div id="codeModal" class="modal-back"><div class="modal" style="width: 28rem;"><h3 class="modal-title" id="codeModalTitle">🧩 Препятствие!</h3><p class="modal-desc" id="codeModalDesc" style="color:#94a3b8; margin-bottom:1rem;">Напиши функцию, чтобы преодолеть...</p><div class="code-editor"><textarea id="codeInput" rows="3" class="code-input" placeholder="Напиши свой код здесь..."></textarea></div><div class="modal-actions" style="display:flex; gap:0.75rem; justify-content:flex-end;"><button class="btn-cancel" id="cancelCodeBtn" style="background:#475569; padding:0.5rem 1rem; border-radius:2rem; border:none; color:white; cursor:pointer;">✖ Отмена (штраф)</button><button class="btn-submit-code" id="submitCodeBtn" style="background:#22c55e; padding:0.5rem 1rem; border-radius:2rem; border:none; color:white; cursor:pointer;">✅ Проверить</button></div></div></div>
+    <footer class="footer"><div class="wrap"><p>© 2025 КонсПресс — Игровой портал</p><div class="footer-links"><a href="#">Правила</a><a href="#">Рекорды</a></div></div></footer>
+    <script>
+        const API_URL = window.location.origin;
+
+// Функции для работы с API
+async function apiRequest(url, options = {}) {
+  const response = await fetch(`${API_URL}${url}`, {
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers
+    },
+    credentials: 'include'
+  });
+  return response.json();
+}
+
+// Регистрация
+async function registerUser(data) {
+  return apiRequest('/api/register', {
+    method: 'POST',
+    body: JSON.stringify(data)
+  });
+}
+
+// Вход
+async function loginUser(email, password) {
+  return apiRequest('/api/login', {
+    method: 'POST',
+    body: JSON.stringify({ email, password })
+  });
+}
+
+// Выход
+async function logoutUser() {
+  return apiRequest('/api/logout', { method: 'POST' });
+}
+
+// Получить текущего пользователя
+async function getCurrentUser() {
+  return apiRequest('/api/me');
+}
+
+// Обновить профиль
+async function updateUserProfile(id, data) {
+  return apiRequest(`/api/users/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(data)
+  });
+}
+        // ==================== ОБЩИЕ ПЕРЕМЕННЫЕ ====================
+        let currentGame = 'jumper';
+        let gameRunning = false, gamePaused = false, gameLoopId = null;
+        let score = 0, maxScore = 200;
+        let frameCount = 0;
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        let width = 0, height = 0;
+        function resizeCanvas() { width = canvas.parentElement.clientWidth; height = canvas.parentElement.clientHeight; canvas.width = width; canvas.height = height; }
+        window.addEventListener('resize', resizeCanvas);
+        
+        // Общие UI
+        function updateProgressUI(percent, scr) { document.getElementById('gameProgress').style.width = Math.min(100,percent)+'%'; document.getElementById('modalMastery').innerHTML = Math.floor(percent)+'%'; document.getElementById('modalMasteryBar').style.width = percent+'%'; document.getElementById('modalScore').innerHTML = scr; let grade = scr>=160?'5/5':scr>=120?'4/5':scr>=80?'3/5':scr>=40?'2/5':'1/5'; document.getElementById('modalGrade').innerHTML = grade; }
+        function openProgressModal() { document.getElementById('progressModal').classList.add('active'); }
+        function openSettingsModal() { document.getElementById('settingsModal').classList.add('active'); }
+        function closeModal(event, id) { if (event.target.id === id) document.getElementById(id).classList.remove('active'); }
+        function toggleFullscreen() { const elem = document.getElementById("gameContainer"); if (!document.fullscreenElement) elem.requestFullscreen(); else document.exitFullscreen(); }
+        function seekGame(e) { const rect = e.target.getBoundingClientRect(); const percent = ((e.clientX - rect.left) / rect.width) * 100; document.getElementById('gameProgress').style.width = percent + '%'; }
+        
+        // ==================== ИГРА 1: JUMPER ====================
+        let jumper = { player: { x: 60, y: 0, width: 35, height: 35, dy: 0, jumpPower: -10.5, gravity: 0.55, grounded: false }, obstacles: [], gameSpeed: 4.2, jumpCount: 0, pendingQuestion: false, currentDifficulty: 'normal' };
+        const questionsDB = { easy: [{ q: "Какая функция в Python выводит данные в консоль?", options: ["input()", "print()", "console.log()", "echo()"], correct: 1 },{ q: "Какой тег HTML для ссылки?", options: ["&lt;a&gt;", "&lt;link&gt;", "&lt;href&gt;", "&lt;url&gt;"], correct: 0 }], normal: [{ q: "Что такое замыкание в JavaScript?", options: ["Функция внутри функции", "Способ объявления", "Цикл событий", "Тип данных"], correct: 0 },{ q: "Какой метод массива в JS преобразует в строку?", options: ["join()", "concat()", "toString()", "map()"], correct: 0 }], hard: [{ q: "Какая функция в React отвечает за синхронизацию с DOM?", options: ["useState()", "useEffect()", "useMemo()", "useCallback()"], correct: 1 }] };
+        function updateGameSpeedJumper() { jumper.gameSpeed = jumper.currentDifficulty === 'hard' ? 5.2 : jumper.currentDifficulty === 'easy' ? 3.2 : 4.2; }
+        function spawnObstacleJumper() { const height = 30 + Math.random() * 25; jumper.obstacles.push({ x: width, y: height - 12 - height, width: 28, height: height, color: '#ef4444' }); }
+        function showQuestionJumper() { if (jumper.pendingQuestion) return; jumper.pendingQuestion = true; gamePaused = true; let diff = jumper.currentDifficulty; let qs = questionsDB[diff] || questionsDB.normal; const q = qs[Math.floor(Math.random() * qs.length)]; document.getElementById('questionText').innerHTML = q.q; const container = document.getElementById('questionOptions'); container.innerHTML = ''; q.options.forEach((opt, idx) => { const div = document.createElement('div'); div.className = 'q-option'; div.innerHTML = opt; div.onclick = () => { if (idx === q.correct) { score = Math.min(score + 10, maxScore); document.getElementById('questionFeedback').innerHTML = '✅ +10 очков'; } else { document.getElementById('questionFeedback').innerHTML = `❌ Правильно: ${q.options[q.correct]}`; } setTimeout(() => { document.getElementById('questionModal').classList.remove('active'); document.getElementById('questionFeedback').innerHTML = ''; jumper.pendingQuestion = false; gamePaused = false; if (gameRunning && !gamePaused) updateGameJumper(); }, 1200); }; container.appendChild(div); }); document.getElementById('questionModal').classList.add('active'); }
+        function updateGameJumper() { if (!gameRunning || gamePaused) return; ctx.clearRect(0,0,width,height); ctx.fillStyle='#1a202c'; ctx.fillRect(0,0,width,height); ctx.fillStyle='#4a5568'; ctx.fillRect(0,height-12,width,12); jumper.player.dy += jumper.player.gravity; jumper.player.y += jumper.player.dy; if(jumper.player.y+jumper.player.height>height-12){ jumper.player.y=height-12-jumper.player.height; jumper.player.dy=0; jumper.player.grounded=true; }else jumper.player.grounded=false; ctx.fillStyle='#6366f1'; ctx.fillRect(jumper.player.x, jumper.player.y, jumper.player.width, jumper.player.height); ctx.fillStyle='white'; ctx.font='bold 12px monospace'; ctx.fillText('</>', jumper.player.x+10, jumper.player.y+23); frameCount++; let spawnRate = jumper.currentDifficulty === 'hard' ? 70 : jumper.currentDifficulty === 'easy' ? 130 : 95; if(frameCount % spawnRate === 0) spawnObstacleJumper(); for(let i=0;i<jumper.obstacles.length;i++){ let obs=jumper.obstacles[i]; obs.x -= jumper.gameSpeed; ctx.fillStyle=obs.color; ctx.fillRect(obs.x, obs.y, obs.width, obs.height); if(jumper.player.x<obs.x+obs.width && jumper.player.x+jumper.player.width>obs.x && jumper.player.y<obs.y+obs.height && jumper.player.y+jumper.player.height>obs.y) gameOver(); if(obs.x+obs.width<0){ jumper.obstacles.splice(i,1); i--; score=Math.min(score+3,maxScore); updateProgressUI((score/maxScore)*100, score); } } document.getElementById('timer').innerText = `00:${Math.floor(frameCount/3600).toString().padStart(2,'0')}:${Math.floor((frameCount%3600)/60).toString().padStart(2,'0')}`; gameLoopId = requestAnimationFrame(updateGameJumper); }
+        function jumpJumper() { if(jumper.player.grounded && gameRunning && !gamePaused && !jumper.pendingQuestion) { jumper.player.dy = jumper.player.jumpPower; jumper.player.grounded = false; jumper.jumpCount++; document.getElementById('jumperExtra').innerHTML = `Прыжков: ${jumper.jumpCount}`; if(jumper.jumpCount % 10 === 0 && jumper.jumpCount > 0) showQuestionJumper(); } }
+        
+        // ==================== ИГРА 2: RUNNER ====================
+        let runner = { health: 3, runnerScore: 0, obstacles: [], activeObstacle: null, pendingQuestion: false, gameSpeed: 3.8, frame: 0, distance: 0, player: { x: 120, y: 0, width: 32, height: 32, yVelocity: 0, isJumping: false, gravity: 0.8, jumpPower: -12 } };
+        const obstacleTypes = [
+            { name: 'камень', type: 'ground', symbol: '🪨', question: 'Напиши функцию jump() чтобы перепрыгнуть:', correctAnswer: /function\s+jump\s*\(\s*\)\s*\{/i, hint: 'function jump() { }' },
+            { name: 'птица', type: 'air', symbol: '🐦', question: 'Напиши функцию scareBird() чтобы отпугнуть:', correctAnswer: /function\s+scareBird\s*\(\s*\)\s*\{/i, hint: 'function scareBird() { }' },
+            { name: 'шар', type: 'air', symbol: '⚡', question: 'Напиши функцию absorb() чтобы поглотить:', correctAnswer: /function\s+absorb\s*\(\s*\)\s*\{/i, hint: 'function absorb() { }' },
+            { name: 'куст', type: 'ground', symbol: '🌿', question: 'Напиши функцию cut() чтобы прорубиться:', correctAnswer: /function\s+cut\s*\(\s*\)\s*\{/i, hint: 'function cut() { }' }
+        ];
+        function generateObstacleRunner() { const rand = Math.floor(Math.random() * obstacleTypes.length); const type = obstacleTypes[rand]; let yPos = type.type === 'air' ? height - 80 - Math.random()*60 : height - 45; return { id: Date.now()+Math.random(), x: width, y: yPos, width: 38, height: 38, type: type.type, data: type, solved: false }; }
+        function spawnObstacleRunner() { if(gameRunning && !gamePaused && runner.obstacles.length < 2 && !runner.pendingQuestion) runner.obstacles.push(generateObstacleRunner()); }
+        function updateRunnerUI() { document.getElementById('healthDisplay').innerText = runner.health; document.getElementById('scoreDisplay').innerText = Math.floor(runner.runnerScore); let prog = Math.min(100, (runner.runnerScore/500)*100); document.getElementById('gameProgress').style.width = prog+'%'; updateProgressUI(prog, runner.runnerScore); document.getElementById('codePower').innerHTML = Math.min(100, 50 + Math.floor(runner.runnerScore/10))+'%'; }
+        function showCodeModalRunner(obs) { runner.pendingQuestion = true; gamePaused = true; document.getElementById('codeModalTitle').innerHTML = `⚠️ ${obs.data.symbol} ${obs.data.name}!`; document.getElementById('codeModalDesc').innerHTML = obs.data.question + '<br><small style="color:#94a3b8;">Подсказка: ' + obs.data.hint + '</small>'; document.getElementById('codeInput').value = ''; document.getElementById('codeModal').classList.add('active'); window.currentRunnerObstacle = obs; }
+        function evaluateRunnerCode() { const obs = window.currentRunnerObstacle; if(!obs) return; const code = document.getElementById('codeInput').value; const isValid = obs.data.correctAnswer.test(code); if(isValid) { runner.runnerScore += 20; const idx = runner.obstacles.findIndex(o=>o.id===obs.id); if(idx!==-1) runner.obstacles.splice(idx,1); document.getElementById('gameHint').innerHTML = '✅ Код принят! +20 очков'; } else { if(obs.data.type === 'air') runner.health -= 1; else runner.runnerScore = Math.max(0, runner.runnerScore - 10); document.getElementById('gameHint').innerHTML = '❌ Ошибка! Штраф'; if(runner.health<=0) gameOver(); } updateRunnerUI(); setTimeout(()=>{ document.getElementById('gameHint').innerHTML = '🏃‍♂️ Беги и пиши код!'; }, 1500); runner.pendingQuestion = false; gamePaused = false; document.getElementById('codeModal').classList.remove('active'); if(runner.health<=0) gameOver(); }
+        function checkCollisionRunner() { if(!gameRunning || gamePaused || runner.pendingQuestion) return; for(let i=0;i<runner.obstacles.length;i++){ const obs=runner.obstacles[i]; if(obs.solved) continue; if(runner.player.x<obs.x+obs.width && runner.player.x+runner.player.width>obs.x && runner.player.y<obs.y+obs.height && runner.player.y+runner.player.height>obs.y){ runner.activeObstacle=obs; showCodeModalRunner(obs); break; } } }
+        function updatePhysicsRunner() { runner.player.yVelocity += runner.player.gravity; runner.player.y += runner.player.yVelocity; const ground = height - 45; if(runner.player.y+runner.player.height >= ground){ runner.player.y = ground - runner.player.height; runner.player.yVelocity = 0; runner.player.isJumping = false; } }
+        function updateObstaclesRunner() { for(let i=0;i<runner.obstacles.length;i++) runner.obstacles[i].x -= runner.gameSpeed; runner.obstacles = runner.obstacles.filter(o=>o.x+o.width>0); runner.frame++; if(runner.frame % 90 === 0 && runner.obstacles.length < 3 && !runner.pendingQuestion) spawnObstacleRunner(); }
+        function drawRunner() { ctx.clearRect(0,0,width,height); const grad=ctx.createLinearGradient(0,0,0,height); grad.addColorStop(0,'#0f172a'); grad.addColorStop(1,'#1e293b'); ctx.fillStyle=grad; ctx.fillRect(0,0,width,height); ctx.fillStyle='#334155'; ctx.fillRect(0,height-40,width,40); ctx.fillStyle='#475569'; ctx.fillRect(0,height-42,width,4); for(let obs of runner.obstacles){ ctx.fillStyle=obs.data.type==='air'?'#ef4444':'#f59e0b'; ctx.fillRect(obs.x, obs.y, obs.width, obs.height); ctx.fillStyle='white'; ctx.font='24px monospace'; ctx.fillText(obs.data.symbol, obs.x+6, obs.y+30); } ctx.fillStyle='#3b82f6'; ctx.fillRect(runner.player.x, runner.player.y, runner.player.width, runner.player.height); ctx.fillStyle='white'; ctx.font='bold 18px monospace'; ctx.fillText('</>', runner.player.x+8, runner.player.y+24); runner.distance += 0.2; ctx.font='bold 14px monospace'; ctx.fillStyle='#facc15'; ctx.fillText(`🏁 ${Math.floor(runner.distance)}м`, 20, 40); }
+        function updateGameRunner() { if(!gameRunning || gamePaused) { if(!gamePaused) drawRunner(); return; } updatePhysicsRunner(); updateObstaclesRunner(); checkCollisionRunner(); drawRunner(); gameLoopId = requestAnimationFrame(updateGameRunner); }
+        function jumpRunner() { if(gameRunning && !gamePaused && !runner.pendingQuestion && !runner.player.isJumping && runner.player.y+runner.player.height >= height-45-2){ runner.player.yVelocity = runner.player.jumpPower; runner.player.isJumping = true; } }
+        
+        // ==================== ОБЩИЕ УПРАВЛЕНИЕ ====================
+        function startGame() { gameRunning = true; gamePaused = false; score = 0; frameCount = 0; if(currentGame === 'jumper') { jumper.jumpCount=0; jumper.obstacles=[]; jumper.player.y=height-100; jumper.player.dy=0; jumper.pendingQuestion=false; jumper.currentDifficulty = document.getElementById('difficultySelect').value; updateGameSpeedJumper(); document.getElementById('jumperExtra').classList.remove('hidden'); document.getElementById('runnerExtra').classList.add('hidden'); document.getElementById('gameHint').innerHTML = 'Нажимай <span class="key">ПРОБЕЛ</span> чтобы прыгать'; updateProgressUI(0,0); if(gameLoopId) cancelAnimationFrame(gameLoopId); updateGameJumper(); } else { runner.health=3; runner.runnerScore=0; runner.obstacles=[]; runner.frame=0; runner.distance=0; runner.player.y=height-45-runner.player.height; runner.player.yVelocity=0; runner.pendingQuestion=false; runner.activeObstacle=null; document.getElementById('jumperExtra').classList.add('hidden'); document.getElementById('runnerExtra').classList.remove('hidden'); updateRunnerUI(); if(gameLoopId) cancelAnimationFrame(gameLoopId); updateGameRunner(); } document.getElementById('startScreen').classList.add('hidden'); updatePlayButton(); }
+        function togglePlay() { if(!gameRunning) startGame(); else { gamePaused = !gamePaused; updatePlayButton(); if(!gamePaused && gameRunning) { if(currentGame==='jumper') updateGameJumper(); else updateGameRunner(); } } }
+        function updatePlayButton() { const playIcon=document.getElementById('playIcon'), pauseIcon=document.getElementById('pauseIcon'); if(!gameRunning || gamePaused) { playIcon.classList.remove('hidden'); pauseIcon.classList.add('hidden'); } else { playIcon.classList.add('hidden'); pauseIcon.classList.remove('hidden'); } }
+        function gameOver() { gameRunning=false; if(gameLoopId) cancelAnimationFrame(gameLoopId); alert(`Игра окончена! Очки: ${currentGame==='jumper'?score:runner.runnerScore}`); document.getElementById('startScreen').classList.remove('hidden'); updatePlayButton(); }
+        function switchGame() { let newGame = document.getElementById('gameSelector').value; if(gameRunning) gameOver(); currentGame = newGame; if(currentGame==='jumper') { document.getElementById('startTitle').innerText='Code Jumper'; document.getElementById('startDesc').innerHTML='Ты — функция. Избегай багов.<br>Каждые 10 прыжков — вопрос!'; document.getElementById('jumperExtra').classList.remove('hidden'); document.getElementById('runnerExtra').classList.add('hidden'); } else { document.getElementById('startTitle').innerText='Code Runner'; document.getElementById('startDesc').innerHTML='Пиши код, чтобы преодолеть препятствия!<br>Пробел — прыжок.'; document.getElementById('jumperExtra').classList.add('hidden'); document.getElementById('runnerExtra').classList.remove('hidden'); } document.getElementById('startScreen').classList.remove('hidden'); }
+        window.addEventListener('keydown', e => { if(e.code === 'Space') { e.preventDefault(); if(currentGame === 'jumper') jumpJumper(); else jumpRunner(); } });
+        document.getElementById('gameSelector').addEventListener('change', switchGame);
+        document.getElementById('difficultySelect').addEventListener('change', e => { jumper.currentDifficulty = e.target.value; updateGameSpeedJumper(); });
+        document.getElementById('submitCodeBtn').addEventListener('click', evaluateRunnerCode);
+        document.getElementById('cancelCodeBtn').addEventListener('click', () => { if(runner.activeObstacle) { runner.health -= 1; updateRunnerUI(); if(runner.health<=0) gameOver(); runner.pendingQuestion=false; gamePaused=false; document.getElementById('codeModal').classList.remove('active'); document.getElementById('gameHint').innerHTML = '⚠️ Штраф за игнорирование!'; setTimeout(()=>{ document.getElementById('gameHint').innerHTML = '🏃‍♂️ Беги и пиши код!'; },1500); } });
+        resizeCanvas(); switchGame();
+    </script>
+</body>
+</html>

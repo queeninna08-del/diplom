@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>КонсПресс - Вход / Регистрация | Личный кабинет</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f9fafb;
+            color: #1f2937;
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+        .wrap { max-width: 1400px; margin: 0 auto; padding: 0 1.5rem; }
+        .flex { display: flex; }
+        .col { flex-direction: column; }
+        .items-center { align-items: center; }
+        .justify-center { justify-content: center; }
+        .justify-between { justify-content: space-between; }
+        .gap-2 { gap: 0.5rem; }
+        .gap-4 { gap: 1rem; }
+        .hidden { display: none !important; }
+        .mt-2 { margin-top: 0.5rem; }
+        .mt-4 { margin-top: 1rem; }
+        .mb-2 { margin-bottom: 0.5rem; }
+        .w-full { width: 100%; }
+        .text-center { text-align: center; }
+        .text-sm { font-size: 0.875rem; }
+
+        .card {
+            background: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e5e7eb;
+            padding: 1.5rem;
+        }
+        .btn {
+            padding: 0.6rem 1rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            text-align: center;
+            background: #f3f4f6;
+            color: #1f2937;
+        }
+        .btn-primary { background: #dc2626; color: white; }
+        .btn-primary:hover { background: #b91c1c; transform: translateY(-1px); }
+        .btn-outline { background: white; border: 1px solid #e5e7eb; color: #374151; }
+        .btn-outline:hover { background: #f9fafb; border-color: #dc2626; }
+        .input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            border: 1px solid #e2e8f0;
+            background: #ffffff;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            outline: none;
+        }
+        .input:focus { border-color: #dc2626; box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1); }
+
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #fef2f2 0%, #f9fafb 100%);
+            padding: 1.5rem;
+        }
+        .auth-box {
+            max-width: 440px;
+            width: 100%;
+            background: white;
+            border-radius: 2rem;
+            box-shadow: 0 20px 35px -10px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            padding: 2rem 1.8rem;
+            border: 1px solid #fecaca;
+        }
+        .auth-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #f3f4f6;
+        }
+        .auth-tab {
+            flex: 1;
+            text-align: center;
+            padding: 0.75rem 0;
+            font-weight: 600;
+            cursor: pointer;
+            color: #6b7280;
+            transition: all 0.2s;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+        }
+        .auth-tab.active { color: #dc2626; border-bottom-color: #dc2626; }
+        .error-msg { color: #dc2626; font-size: 0.75rem; margin-top: 0.25rem; }
+        .role-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+        .role-student { background: #e0f2fe; color: #075985; }
+        .role-teacher { background: #fef3c7; color: #92400e; }
+        .role-admin { background: #ede9fe; color: #5b21b6; }
+
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            z-index: 1000;
+        }
+        .header-inner {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+            color: inherit;
+        }
+        .logo-box {
+            width: 2.5rem;
+            height: 2.5rem;
+            background: #dc2626;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 0.5rem;
+            font-weight: 700;
+            font-size: 1.25rem;
+        }
+        .nav { display: none; gap: 2rem; font-weight: 500; }
+        @media (min-width: 768px) { .nav { display: flex; } }
+        .nav-link {
+            text-decoration: none;
+            color: inherit;
+            transition: color 0.2s;
+        }
+        .nav-link:hover, .nav-link.active { color: #dc2626; font-weight: 700; }
+        .profile-icon { cursor: pointer; }
+
+        main { padding-top: 7rem; padding-bottom: 3rem; }
+        .title-lg { font-size: 1.875rem; font-weight: 700; }
+        .btn-pink {
+            background: #fce7f3;
+            color: #831843;
+            padding: 0.75rem 1rem;
+            border-radius: 0.75rem;
+            font-weight: 500;
+            text-decoration: none;
+            display: block;
+            transition: all 0.2s;
+            text-align: center;
+        }
+        .btn-pink:hover { background: #fbcfe8; transform: translateY(-2px); }
+        .photo-wrap {
+            position: relative;
+            width: 6rem;
+            height: 6rem;
+            border-radius: 50%;
+            background: #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.75rem;
+            border: 4px solid white;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .photo-wrap img { width: 100%; height: 100%; object-fit: cover; }
+        .slider-wrap {
+            display: flex;
+            gap: 1.5rem;
+            overflow-x: auto;
+            padding-bottom: 1rem;
+        }
+        .slide-card {
+            min-width: 17.5rem;
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.75rem;
+            overflow: hidden;
+        }
+        .slide-thumb {
+            height: 8rem;
+            background: #f3f4f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+        }
+        .slide-info { padding: 0.75rem; }
+        .btn-circle {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 50%;
+            border: 1px solid #d1d5db;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            cursor: pointer;
+        }
+        .links-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 1rem;
+        }
+        .footer {
+            background: #1f2937;
+            color: #9ca3af;
+            padding: 2rem 0;
+            text-align: center;
+            font-size: 0.875rem;
+            margin-top: 3rem;
+        }
+        @media (min-width: 1024px) {
+            .lg-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 1.5rem; }
+            .lg-col-4 { grid-column: span 4; }
+            .lg-col-8 { grid-column: span 8; }
+        }
+        .md-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+        .logout-btn { background: #b91c1c; color: white; width: 100%; margin-top: 0.5rem; }
+        .logout-btn:hover { background: #991b1b; }
+        .teacher-link, .admin-link {
+            color: white;
+            text-align: center;
+            text-decoration: none;
+            margin-top: 1rem;
+            display: block;
+        }
+        .teacher-link { background: #f59e0b; }
+        .teacher-link:hover { background: #d97706; }
+        .admin-link { background: #7c3aed; }
+        .admin-link:hover { background: #6d28d9; }
+    </style>
+</head>
+<body>
+    <!-- Форма авторизации -->
+    <div id="authSection" class="auth-container">
+        <div class="auth-box">
+            <div class="auth-tabs">
+                <div class="auth-tab active" data-tab="login">Вход</div>
+                <div class="auth-tab" data-tab="register">Регистрация</div>
+            </div>
+
+            <div id="loginForm" class="auth-form">
+                <div style="margin-bottom: 1.2rem;">
+                    <label style="font-weight: 500; font-size: 0.85rem;">Email</label>
+                    <input type="text" id="loginEmail" class="input" placeholder="student@example.com">
+                </div>
+                <div style="margin-bottom: 0.8rem;">
+                    <label style="font-weight: 500; font-size: 0.85rem;">Пароль</label>
+                    <input type="password" id="loginPassword" class="input" placeholder="••••••••">
+                </div>
+                <div id="loginError" class="error-msg" style="margin-bottom: 1rem;"></div>
+                <button id="doLoginBtn" class="btn btn-primary w-full">Войти</button>
+                <div style="text-align: center; margin-top: 1rem; font-size: 0.75rem; color: #6b7280;">
+                    <strong>Тестовые аккаунты:</strong><br>
+                    📚 Студент: student@cons.ru / 123456<br>
+                    👨‍🏫 Преподаватель: teacher@cons.ru / 123456<br>
+                    ⚙️ Админ: admin@cons.ru / admin123
+                </div>
+            </div>
+
+            <div id="registerForm" class="auth-form hidden">
+                <div style="margin-bottom: 1rem;">
+                    <label style="font-weight: 500; font-size: 0.85rem;">Имя и фамилия</label>
+                    <input type="text" id="regFullname" class="input" placeholder="Иванов Иван">
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <label style="font-weight: 500; font-size: 0.85rem;">Email (логин)</label>
+                    <input type="email" id="regEmail" class="input" placeholder="ivan@student.com">
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <label style="font-weight: 500; font-size: 0.85rem;">Роль</label>
+                    <select id="regRole" class="input">
+                        <option value="student">Студент</option>
+                        <option value="teacher">Преподаватель</option>
+                    </select>
+                </div>
+                <div style="margin-bottom: 1rem;">
+                    <label style="font-weight: 500; font-size: 0.85rem;">Пароль</label>
+                    <input type="password" id="regPassword" class="input" placeholder="минимум 4 символа">
+                </div>
+                <div id="regError" class="error-msg" style="margin-bottom: 1rem;"></div>
+                <button id="doRegisterBtn" class="btn btn-primary w-full">Зарегистрироваться</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Кабинет пользователя -->
+    <div id="cabinetSection" class="hidden">
+        <header class="header">
+            <div class="wrap header-inner">
+                <a href="glavnay.html" class="logo">
+                    <div class="logo-box">&lt;</div>
+                    <span class="logo-text">КонсПресс</span>
+                </a>
+                <nav class="nav">
+                    <a href="glavnay.html" class="nav-link">Главная</a>
+                    <a href="kurs.html" class="nav-link">Курс</a>
+                    <a href="spesial.html" class="nav-link">Специализация</a>
+                    <a href="lickab.html" class="nav-link active">ДО</a>
+                </nav>
+                <div class="profile-icon" id="logoutHeaderBtn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                    </svg>
+                </div>
+            </div>
+        </header>
+        <!-- Глобальные уведомления -->
+<div id="notificationBell" style="position: relative; cursor: pointer;">
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+    </svg>
+    <span id="notificationBadge" class="hidden" style="position: absolute; top: -5px; right: -5px; background: #dc2626; color: white; border-radius: 50%; width: 18px; height: 18px; font-size: 11px; text-align: center;">0</span>
+</div>
+<div id="notificationsPanel" class="hidden" style="position: absolute; right: 20px; top: 70px; width: 300px; background: white; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); z-index: 1001; max-height: 400px; overflow-y: auto;">
+    <div style="padding: 12px; border-bottom: 1px solid #e5e7eb; font-weight: 700;">Уведомления</div>
+    <div id="notificationsList"></div>
+</div>
+        <main>
+            <div class="wrap">
+                <div class="lg-grid">
+                    <div class="lg-col-4">
+                        <div class="card">
+                            <div class="flex col items-center" style="margin-bottom: 1rem;">
+                                <div class="photo-wrap" id="avatarClickZone">
+                                    <svg id="defaultPhotoAvatar" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" width="48" height="48">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                    </svg>
+                                    <img id="profilePhotoImg" src="" class="hidden" style="width:100%; height:100%; object-fit:cover;">
+                                    <input type="file" id="photoFileInput" class="hidden" accept="image/*">
+                                </div>
+                                <h2 class="name" id="cabName">Иванов Иван</h2>
+                                <p class="role" id="userRoleText">Студент</p>
+                            </div>
+                            <div class="flex col gap-2">
+                                <div class="flex gap-2">
+                                    <div class="flex-1"><input type="text" id="phoneField" class="input" value="+7 (999) 000-00-00" disabled></div>
+                                    <div class="flex-1"><input type="email" id="emailField" class="input" value="ivan@student.com" disabled></div>
+                                    <select id="groupField" class="input shrink-0" disabled>
+                                        <option>Группа ИВТ-21</option>
+                                        <option>Группа ПИ-22</option>
+                                    </select>
+                                </div>
+                                <input type="text" id="idField" class="input" value="ID: 20230451" disabled>
+                                <input type="text" id="ratingField" class="input" value="Эл. дневник: 4.8" disabled>
+                                <div class="flex gap-2 mt-2">
+                                    <button id="editProfileBtn" class="btn flex-1 btn-outline">Редактировать</button>
+                                    <button id="saveProfileBtn" class="btn btn-primary flex-1 hidden">Сохранить</button>
+                                </div>
+                                <button id="logoutBtnMain" class="logout-btn btn">Выйти</button>
+                            </div>
+                        </div>
+                    </div>
+<div class="card mt-4">
+    <div class="card-header">
+        📅 Календарь событий
+        <button class="btn btn-sm btn-outline" id="syncCalendarBtn">🔄 Синхронизировать с Google</button>
+    </div>
+    <div id="calendarContainer" style="min-height: 300px;"></div>
+    <div id="deadlinesList" class="mt-2"></div>
+</div>
+                    <div class="lg-col-8 flex col gap-4">
+                        <div class="md-grid">
+                            <div class="card flex col">
+                                <a href="#" class="btn-pink">Личные цели</a>
+                                <a href="#" class="btn-pink mt-2">Прогресс</a>
+                                <a href="#" class="btn-pink mt-2">Дистанционное обучение</a>
+                            </div>
+                            <a href="#" class="card flex col items-center justify-center text-center">
+                                <div style="font-size: 4rem;">⭐</div>
+                                <h3 class="bold">Принимай участие<br>в жизни университета</h3>
+                            </a>
+                        </div>
+
+                        <div class="card">
+                            <div class="links-grid">
+                                <a href="kurs.html" class="btn-pink">Доп. занятия</a>
+                                <a href="#" class="btn-pink">Профилактика</a>
+                                <a href="#" class="btn-pink">Трудоустройство</a>
+                                <a href="igra.html" class="btn-pink">Игры</a>
+                                <a href="#" class="btn-pink">Расписание</a>
+                                <a href="#" class="btn-pink">Экзамены</a>
+                                <a href="#" class="btn-pink">Практика</a>
+                                <a href="#" class="btn-pink">Учебный план</a>
+                                <a href="#" class="btn-pink">Квалификация</a>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="flex justify-between items-center">
+                                <h2 class="title-lg">Дистанционное обучение</h2>
+                                <div class="flex gap-2">
+                                    <button class="btn-circle" id="scrollLeftBtn">◀</button>
+                                    <button class="btn-circle" id="scrollRightBtn">▶</button>
+                                </div>
+                            </div>
+                            <div class="slider-wrap" id="disciplineSlider">
+                                <div class="slide-card"><div class="slide-thumb">📘</div><div class="slide-info"><p><strong>Высшая математика</strong></p><p class="text-sm">Группа ИВТ-21</p></div></div>
+                                <div class="slide-card"><div class="slide-thumb">💻</div><div class="slide-info"><p><strong>Программирование</strong></p><p class="text-sm">Группа ИВТ-21</p></div></div>
+                                <div class="slide-card"><div class="slide-thumb">⚛️</div><div class="slide-info"><p><strong>Физика</strong></p><p class="text-sm">Группа ИВТ-21</p></div></div>
+                                <div class="slide-card"><div class="slide-thumb">🌍</div><div class="slide-info"><p><strong>Иностранный язык</strong></p><p class="text-sm">Группа ИВТ-21</p></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <footer class="footer">
+            <div class="wrap">
+                <p>&copy; 2025 КонсПресс Университет. Личный кабинет.</p>
+                <div class="footer-links" style="display:flex; justify-content:center; gap:1rem; margin-top:0.5rem;">
+                    <a href="#" style="color:#9ca3af;">Техподдержка</a>
+                    <a href="#" style="color:#9ca3af;">Правила</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        const API_URL = window.location.origin;
+
+// Функции для работы с API
+async function apiRequest(url, options = {}) {
+  const response = await fetch(`${API_URL}${url}`, {
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers
+    },
+    credentials: 'include'
+  });
+  return response.json();
+}
+
+// ========== РАБОТА С БАЗОЙ ДАННЫХ ЧЕРЕЗ API ==========
+
+// Регистрация через API
+async function registerUserAPI(email, password, fullName, role) {
+    try {
+        const response = await fetch('/api/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password, fullName, role }),
+            credentials: 'include'
+        });
+        return await response.json();
+    } catch (error) {
+        console.error('Registration error:', error);
+        return { success: false, error: 'Ошибка сети' };
+    }
+}
+
+// Вход через API
+async function loginUserAPI(email, password) {
+    try {
+        const response = await fetch('/api/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email, password }),
+            credentials: 'include'
+        });
+        return await response.json();
+    } catch (error) {
+        console.error('Login error:', error);
+        return { success: false, error: 'Ошибка сети' };
+    }
+}
+
+// Выход через API
+async function logoutUserAPI() {
+    try {
+        await fetch('/api/logout', {
+            method: 'POST',
+            credentials: 'include'
+        });
+    } catch (error) {
+        console.error('Logout error:', error);
+    }
+}
+
+// Получить текущего пользователя
+async function fetchCurrentUser() {
+    try {
+        const response = await fetch('/api/me', {
+            credentials: 'include'
+        });
+        const data = await response.json();
+        if (data.success) {
+            return data.user;
+        }
+        return null;
+    } catch (error) {
+        console.error('Fetch user error:', error);
+        return null;
+    }
+}
+
+// Обновить профиль
+async function updateUserProfileAPI(userId, updates) {
+    try {
+        const response = await fetch(`/api/users/${userId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(updates),
+            credentials: 'include'
+        });
+        return await response.json();
+    } catch (error) {
+        console.error('Update profile error:', error);
+        return { success: false };
+    }
+}
+
+// ========== ИНИЦИАЛИЗАЦИЯ ==========
+let currentUser = null;
+
+async function init() {
+    // Проверяем, есть ли уже сессия на сервере
+    const user = await fetchCurrentUser();
+    if (user) {
+        currentUser = user;
+        
+        // Если админ - редирект в админку
+        if (currentUser.role === 'admin') {
+            window.location.href = 'admin.html';
+            return;
+        }
+        
+        showCabinetScreen();
+    } else {
+        showAuthScreen();
+    }
+    
+    setupAuthUI();
+    setupCabinetEdit();
+    setupAvatar();
+    setupSlider();
+    setupLogoutButtons();
+}
+
+// Обновлённая функция входа
+async function handleLogin() {
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    
+    if (!email || !password) {
+        document.getElementById('loginError').innerText = "Заполните все поля";
+        return;
+    }
+    
+    const result = await loginUserAPI(email, password);
+    
+    if (result.success) {
+        currentUser = result.user;
+        
+        if (currentUser.role === 'admin') {
+            window.location.href = 'admin.html';
+            return;
+        }
+        
+        showCabinetScreen();
+    } else {
+        document.getElementById('loginError').innerText = result.error || "Ошибка входа";
+    }
+}
+
+// Обновлённая функция регистрации
+async function handleRegister() {
+    const fullname = document.getElementById('regFullname').value.trim();
+    const email = document.getElementById('regEmail').value.trim();
+    const password = document.getElementById('regPassword').value;
+    const role = document.getElementById('regRole').value;
+    
+    if (!fullname || !email || !password) {
+        document.getElementById('regError').innerText = "Заполните все поля";
+        return;
+    }
+    
+    if (password.length < 4) {
+        document.getElementById('regError').innerText = "Пароль должен быть минимум 4 символа";
+        return;
+    }
+    
+    const result = await registerUserAPI(email, password, fullname, role);
+    
+    if (result.success) {
+        currentUser = result.user;
+        showCabinetScreen();
+    } else {
+        document.getElementById('regError').innerText = result.error || "Ошибка регистрации";
+    }
+}
+
+// Обновление профиля
+async function handleSaveProfile() {
+    const newPhone = document.getElementById('phoneField').value;
+    const newEmail = document.getElementById('emailField').value;
+    const newGroup = document.getElementById('groupField').value;
+    
+    const result = await updateUserProfileAPI(currentUser.id, {
+        phone: newPhone,
+        email: newEmail,
+        group_name: newGroup
+    });
+    
+    if (result.success) {
+        // Обновляем текущего пользователя
+        currentUser.phone = newPhone;
+        currentUser.email = newEmail;
+        currentUser.group_name = newGroup;
+        
+        renderUserCabinet();
+        
+        const editBtn = document.getElementById('editProfileBtn');
+        const saveBtn = document.getElementById('saveProfileBtn');
+        document.getElementById('phoneField').disabled = true;
+        document.getElementById('emailField').disabled = true;
+        document.getElementById('groupField').disabled = true;
+        editBtn.classList.remove('hidden');
+        saveBtn.classList.add('hidden');
+        
+        alert("Данные обновлены!");
+    } else {
+        alert("Ошибка обновления: " + (result.error || "Неизвестная ошибка"));
+    }
+}
+
+// Выход
+async function handleLogout() {
+    await logoutUserAPI();
+    currentUser = null;
+    showAuthScreen();
+}
+
+// Обновление интерфейса кабинета из данных БД
+function renderUserCabinet() {
+    if (!currentUser) return;
+    
+    document.getElementById('cabName').innerText = currentUser.fullName || "Пользователь";
+    
+    let roleText, roleClass;
+    if (currentUser.role === "teacher") {
+        roleText = 'Преподаватель';
+        roleClass = 'role-teacher';
+    } else if (currentUser.role === "admin") {
+        roleText = 'Администратор';
+        roleClass = 'role-admin';
+    } else {
+        roleText = 'Студент';
+        roleClass = 'role-student';
+    }
+    
+    document.getElementById('userRoleText').innerHTML = 
+        roleText + ' <span class="role-badge ' + roleClass + '">' + 
+        (currentUser.role === "teacher" ? "👨‍🏫" : currentUser.role === "admin" ? "⚙️" : "📚") + '</span>';
+    
+    document.getElementById('phoneField').value = currentUser.phone || "";
+    document.getElementById('emailField').value = currentUser.email || "";
+    document.getElementById('groupField').value = currentUser.group_name || "";
+    document.getElementById('idField').value = currentUser.userId || "";
+    document.getElementById('ratingField').value = currentUser.rating || "";
+    
+    // Аватар
+    const photoImg = document.getElementById('profilePhotoImg');
+    const defaultSvg = document.getElementById('defaultPhotoAvatar');
+    if (currentUser.photoData && currentUser.photoData.startsWith('data:image')) {
+        photoImg.src = currentUser.photoData;
+        photoImg.classList.remove('hidden');
+        defaultSvg.classList.add('hidden');
+    } else {
+        photoImg.classList.add('hidden');
+        defaultSvg.classList.remove('hidden');
+    }
+    
+    // Кнопки для преподавателя/админа
+    const buttonsContainer = document.querySelector('#cabinetSection .flex.col.gap-2');
+    ['teacherPanelBtn', 'adminPanelBtn'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.remove();
+    });
+    
+    if (currentUser.role === "teacher") {
+        const teacherBtn = document.createElement('a');
+        teacherBtn.id = 'teacherPanelBtn';
+        teacherBtn.href = "teacher.html";
+        teacherBtn.className = "btn btn-primary w-full teacher-link";
+        teacherBtn.innerHTML = "👨‍🏫 Перейти в панель преподавателя";
+        buttonsContainer?.appendChild(teacherBtn);
+    } else if (currentUser.role === "admin") {
+        const adminBtn = document.createElement('a');
+        adminBtn.id = 'adminPanelBtn';
+        adminBtn.href = "admin.html";
+        adminBtn.className = "btn btn-primary w-full admin-link";
+        adminBtn.innerHTML = "⚙️ Перейти в админ-панель";
+        buttonsContainer?.appendChild(adminBtn);
+    }
+}
+
+// Загрузка курсов из БД
+async function loadCoursesFromDB() {
+    try {
+        const response = await fetch('/api/courses', { credentials: 'include' });
+        const data = await response.json();
+        if (data.success) {
+            updateCourseSlider(data.courses);
+        }
+    } catch (error) {
+        console.error('Load courses error:', error);
+    }
+}
+
+// Обновление слайдера курсов
+function updateCourseSlider(courses) {
+    const slider = document.getElementById('disciplineSlider');
+    if (!slider) return;
+    
+    if (courses.length === 0) {
+        slider.innerHTML = '<div class="slide-card"><div class="slide-thumb">📚</div><div class="slide-info"><p>Нет доступных курсов</p></div></div>';
+        return;
+    }
+    
+    slider.innerHTML = courses.map(course => `
+        <div class="slide-card">
+            <div class="slide-thumb">📘</div>
+            <div class="slide-info">
+                <p><strong>${escapeHtml(course.name)}</strong></p>
+                <p class="text-sm">${escapeHtml(course.description || 'Без описания')}</p>
+                <button class="btn btn-sm btn-primary mt-1" onclick="enrollCourse(${course.id})">Записаться</button>
+            </div>
+        </div>
+    `).join('');
+}
+
+// Запись на курс
+async function enrollCourse(courseId) {
+    if (!currentUser) {
+        alert('Войдите в аккаунт');
+        return;
+    }
+    
+    try {
+        const response = await fetch('/api/courses/enroll', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ courseId }),
+            credentials: 'include'
+        });
+        const data = await response.json();
+        if (data.success) {
+            alert('✅ Вы успешно записаны на курс!');
+            loadCoursesFromDB();
+        } else {
+            alert('Ошибка: ' + (data.error || 'Не удалось записаться'));
+        }
+    } catch (error) {
+        console.error('Enroll error:', error);
+        alert('Ошибка записи на курс');
+    }
+}
+
+// Загрузка расписания из БД
+async function loadScheduleFromDB() {
+    try {
+        const response = await fetch('/api/schedule', { credentials: 'include' });
+        const data = await response.json();
+        if (data.success && data.schedule) {
+            updateScheduleUI(data.schedule);
+        }
+    } catch (error) {
+        console.error('Load schedule error:', error);
+    }
+}
+
+// Загрузка оценок из БД
+async function loadGradesFromDB() {
+    try {
+        const response = await fetch('/api/grades', { credentials: 'include' });
+        const data = await response.json();
+        if (data.success && data.grades) {
+            updateGradesUI(data.grades);
+        }
+    } catch (error) {
+        console.error('Load grades error:', error);
+    }
+}
+
+// Загрузка уведомлений из БД
+async function loadNotificationsFromDB() {
+    try {
+        const response = await fetch('/api/notifications', { credentials: 'include' });
+        const data = await response.json();
+        if (data.success) {
+            notifications = data.notifications;
+            updateNotificationUI();
+        }
+    } catch (error) {
+        console.error('Load notifications error:', error);
+    }
+}
+
+// Обновление UI
+function showAuthScreen() {
+    document.getElementById('authSection').classList.remove('hidden');
+    document.getElementById('cabinetSection').classList.add('hidden');
+}
+
+function showCabinetScreen() {
+    renderUserCabinet();
+    loadCoursesFromDB();
+    loadScheduleFromDB();
+    loadGradesFromDB();
+    loadNotificationsFromDB();
+    loadCourseProgress();
+    loadCalendarEvents();
+    
+    document.getElementById('authSection').classList.add('hidden');
+    document.getElementById('cabinetSection').classList.remove('hidden');
+}
+
+// Настройка обработчиков событий
+function setupAuthUI() {
+    const tabs = document.querySelectorAll('.auth-tab');
+    const loginDiv = document.getElementById('loginForm');
+    const regDiv = document.getElementById('registerForm');
+    
+    tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            const target = tab.getAttribute('data-tab');
+            tabs.forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            if (target === 'login') {
+                loginDiv.classList.remove('hidden');
+                regDiv.classList.add('hidden');
+            } else {
+                loginDiv.classList.add('hidden');
+                regDiv.classList.remove('hidden');
+            }
+        });
+    });
+    
+    document.getElementById('doLoginBtn').onclick = handleLogin;
+    document.getElementById('doRegisterBtn').onclick = handleRegister;
+}
+
+function setupCabinetEdit() {
+    const editBtn = document.getElementById('editProfileBtn');
+    const saveBtn = document.getElementById('saveProfileBtn');
+    const phoneInput = document.getElementById('phoneField');
+    const emailInput = document.getElementById('emailField');
+    const groupSelect = document.getElementById('groupField');
+    
+    editBtn.onclick = () => {
+        phoneInput.disabled = false;
+        emailInput.disabled = false;
+        groupSelect.disabled = false;
+        editBtn.classList.add('hidden');
+        saveBtn.classList.remove('hidden');
+    };
+    
+    saveBtn.onclick = handleSaveProfile;
+}
+
+function setupAvatar() {
+    const zone = document.getElementById('avatarClickZone');
+    const fileInput = document.getElementById('photoFileInput');
+    
+    zone.onclick = () => fileInput.click();
+    fileInput.onchange = async (e) => {
+        if (e.target.files?.[0]) {
+            const reader = new FileReader();
+            reader.onload = async (ev) => {
+                const result = await updateUserProfileAPI(currentUser.id, { photoData: ev.target.result });
+                if (result.success) {
+                    currentUser.photoData = ev.target.result;
+                    renderUserCabinet();
+                }
+            };
+            reader.readAsDataURL(e.target.files[0]);
+        }
+    };
+}
+
+function setupSlider() {
+    const slider = document.getElementById('disciplineSlider');
+    const leftBtn = document.getElementById('scrollLeftBtn');
+    const rightBtn = document.getElementById('scrollRightBtn');
+    
+    leftBtn?.addEventListener('click', () => slider.scrollBy({ left: -280, behavior: 'smooth' }));
+    rightBtn?.addEventListener('click', () => slider.scrollBy({ left: 280, behavior: 'smooth' }));
+}
+
+function setupLogoutButtons() {
+    document.getElementById('logoutBtnMain')?.addEventListener('click', handleLogout);
+    document.getElementById('logoutHeaderBtn')?.addEventListener('click', handleLogout);
+}
+
+function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m]));
+}
+
+// Запуск приложения
+init();
+
+
+        // ========== СИСТЕМА УВЕДОМЛЕНИЙ ==========
+let notifications = [];
+let socket = null;
+
+// Загрузка уведомлений из localStorage
+function loadNotifications() {
+    const saved = localStorage.getItem('consPress_notifications');
+    if (saved) {
+        notifications = JSON.parse(saved);
+        updateNotificationUI();
+    }
+}
+
+// Сохранение уведомлений
+function saveNotifications() {
+    localStorage.setItem('consPress_notifications', JSON.stringify(notifications.slice(0, 50)));
+    updateNotificationUI();
+}
+
+// Добавление уведомления
+function addNotification(title, message, type = 'info', link = null) {
+    const newNotif = {
+        id: Date.now(),
+        title,
+        message,
+        type, // 'info', 'success', 'warning', 'grade', 'stream'
+        link,
+        read: false,
+        createdAt: new Date().toISOString()
+    };
+    notifications.unshift(newNotif);
+    saveNotifications();
+    
+    // Отправка через WebSocket если есть
+    if (socket && socket.connected && currentUser) {
+        socket.emit('notification', { to: currentUser.email, notification: newNotif });
+    }
+    
+    // Показываем toast
+    showNotificationToast(title, message);
+}
+
+function showNotificationToast(title, message) {
+    const toast = document.createElement('div');
+    toast.style.cssText = 'position: fixed; bottom: 20px; right: 20px; background: #1f2937; color: white; padding: 12px 20px; border-radius: 12px; z-index: 2000; animation: slideIn 0.3s ease; max-width: 300px;';
+    toast.innerHTML = `<strong>${title}</strong><br><small>${message}</small>`;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 4000);
+}
+
+function updateNotificationUI() {
+    const badge = document.getElementById('notificationBadge');
+    const unreadCount = notifications.filter(n => !n.read).length;
+    if (badge) {
+        if (unreadCount > 0) {
+            badge.classList.remove('hidden');
+            badge.innerText = unreadCount > 9 ? '9+' : unreadCount;
+        } else {
+            badge.classList.add('hidden');
+        }
+    }
+    
+    const list = document.getElementById('notificationsList');
+    if (list) {
+        if (notifications.length === 0) {
+            list.innerHTML = '<div style="padding: 20px; text-align: center; color: #6b7280;">Нет уведомлений</div>';
+        } else {
+            list.innerHTML = notifications.map(n => `
+                <div class="notification-item ${n.read ? '' : 'unread'}" data-id="${n.id}" style="padding: 12px; border-bottom: 1px solid #e5e7eb; cursor: pointer; ${!n.read ? 'background: #fef2f2;' : ''}">
+                    <div style="font-weight: 600; font-size: 0.85rem;">${escapeHtml(n.title)}</div>
+                    <div style="font-size: 0.75rem; color: #6b7280;">${escapeHtml(n.message)}</div>
+                    <div style="font-size: 0.65rem; color: #9ca3af; margin-top: 4px;">${new Date(n.createdAt).toLocaleString()}</div>
+                </div>
+            `).join('');
+            
+            // Добавляем обработчики кликов
+            document.querySelectorAll('.notification-item').forEach(el => {
+                el.addEventListener('click', () => {
+                    const id = parseInt(el.dataset.id);
+                    const notif = notifications.find(n => n.id === id);
+                    if (notif) {
+                        notif.read = true;
+                        saveNotifications();
+                        updateNotificationUI();
+                        if (notif.link) window.location.href = notif.link;
+                    }
+                });
+            });
+        }
+    }
+}
+// ========== КАЛЕНДАРЬ И ДЕДЛАЙНЫ ==========
+let calendarEvents = [];
+
+async function loadCalendarEvents() {
+    try {
+        const response = await fetch('/api/calendar/events', { credentials: 'include' });
+        const data = await response.json();
+        if (data.success) {
+            calendarEvents = data.events;
+            renderCalendar();
+            renderDeadlines();
+        }
+    } catch(e) {}
+}
+
+function renderCalendar() {
+    const container = document.getElementById('calendarContainer');
+    const today = new Date();
+    const currentMonth = today.getMonth();
+    const currentYear = today.getFullYear();
+    
+    // Простая календарная сетка
+    const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+    const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+    
+    let html = '<div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center;">';
+    ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].forEach(day => {
+        html += `<div style="font-weight: 600; font-size: 0.75rem; padding: 4px;">${day}</div>`;
+    });
+    
+    let dayCount = 1;
+    for (let i = 0; i < 42; i++) {
+        if (i < (firstDay + 6) % 7 || dayCount > daysInMonth) {
+            html += '<div style="padding: 8px; background: #f9fafb; border-radius: 8px;"></div>';
+        } else {
+            const hasEvent = calendarEvents.some(e => new Date(e.date).getDate() === dayCount);
+            html += `<div style="padding: 8px; background: ${hasEvent ? '#fef2f2' : '#f9fafb'}; border-radius: 8px; cursor: pointer;" onclick="showDayEvents(${dayCount})">
+                <span style="font-weight: ${hasEvent ? '700' : '400'}">${dayCount}</span>
+                ${hasEvent ? '<div style="width: 4px; height: 4px; background: #dc2626; border-radius: 50%; margin: 4px auto 0;"></div>' : ''}
+            </div>`;
+            dayCount++;
+        }
+    }
+    html += '</div>';
+    container.innerHTML = html;
+}
+
+function renderDeadlines() {
+    const deadlines = calendarEvents.filter(e => new Date(e.date) > new Date()).slice(0, 5);
+    const container = document.getElementById('deadlinesList');
+    
+    if (deadlines.length === 0) {
+        container.innerHTML = '<p class="text-sm text-gray">Нет ближайших дедлайнов</p>';
+    } else {
+        container.innerHTML = deadlines.map(d => `
+            <div class="flex justify-between items-center p-2 bg-gray-50 rounded-lg mb-1">
+                <div>
+                    <div class="bold text-sm">${escapeHtml(d.title)}</div>
+                    <div class="text-xs text-gray">${new Date(d.date).toLocaleDateString('ru-RU')}</div>
+                </div>
+                <button class="btn btn-sm btn-outline" onclick="setReminder(${d.id})">⏰ Напомнить</button>
+            </div>
+        `).join('');
+    }
+}
+
+function setReminder(eventId) {
+    if (Notification.permission === 'granted') {
+        const event = calendarEvents.find(e => e.id === eventId);
+        const timeUntil = new Date(event.date) - new Date();
+        if (timeUntil > 0) {
+            setTimeout(() => {
+                new Notification('🔔 Напоминание', {
+                    body: `Событие "${event.title}" начнётся через 15 минут`,
+                    icon: '/favicon.ico'
+                });
+            }, timeUntil - 15 * 60 * 1000);
+            alert('✅ Напоминание установлено за 15 минут до события');
+        }
+    } else if (Notification.permission !== 'denied') {
+        Notification.requestPermission().then(permission => {
+            if (permission === 'granted') setReminder(eventId);
+        });
+    }
+}
+
+document.getElementById('syncCalendarBtn')?.addEventListener('click', () => {
+    window.open('https://calendar.google.com/calendar/r/settings/export', '_blank');
+    alert('Инструкция по синхронизации:\n1. Нажмите на шестерёнку в Google Calendar\n2. Выберите "Настройки"\n3. Скопируйте ссылку iCal и вставьте её в наш календарь');
+});
+
+loadCalendarEvents();
+// Инициализация WebSocket для уведомлений
+function initNotificationsSocket() {
+    if (window.io && currentUser) {
+        socket = io();
+        socket.on('connect', () => {
+            socket.emit('user-online', currentUser.email);
+        });
+        socket.on('new-notification', (data) => {
+            if (data.to === currentUser.email) {
+                notifications.unshift(data.notification);
+                saveNotifications();
+                updateNotificationUI();
+                showNotificationToast(data.notification.title, data.notification.message);
+            }
+        });
+        socket.on('grade-updated', (data) => {
+            if (data.studentId === currentUser.id) {
+                addNotification('📝 Работа проверена', `За "${data.workTitle}" получена оценка ${data.grade}`, 'grade', '/lickab.html#submissions');
+            }
+        });
+        socket.on('stream-started', (data) => {
+            addNotification('🔴 Началась трансляция', `${data.teacherName} ведёт лекцию "${data.courseName}"`, 'stream', '/spesial.html');
+        });
+    }
+}
+    </script>
+    <!-- PWA регистрация -->
+<script>
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js')
+        .then(reg => console.log('SW registered:', reg))
+        .catch(err => console.log('SW error:', err));
+}
+</script>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#dc2626">
+</body>
+</html>
+
+
+
+
+
+
+

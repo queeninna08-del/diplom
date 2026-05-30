@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>КонсПресс - Все Курсы</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Inter', sans-serif; background: white; color: #1f2937; line-height: 1.5; }
+
+        .wrap { max-width: 1280px; margin: 0 auto; padding: 0 1.5rem; }
+
+        .header {
+            position: fixed; top: 0; left: 0; width: 100%;
+            background: rgba(255,255,255,0.95); backdrop-filter: blur(10px);
+            padding: 1rem 1.5rem; display: flex; justify-content: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05); z-index: 1000;
+        }
+        .header-inner { width: 100%; display: flex; justify-content: space-between; align-items: center; }
+        .logo { display: flex; align-items: center; gap: 0.5rem; text-decoration: none; color: inherit; }
+        .logo-box { width: 2.5rem; height: 2.5rem; background: #dc2626; color: white; display: flex; align-items: center; justify-content: center; border-radius: 0.5rem; font-weight: 700; font-size: 1.25rem; }
+        .logo-text { font-weight: 700; font-size: 1.125rem; }
+        @media (max-width: 640px) { .logo-text { display: none; } }
+        .nav { display: none; gap: 2rem; font-weight: 500; }
+        @media (min-width: 768px) { .nav { display: flex; } }
+        .nav-link { text-decoration: none; color: inherit; transition: color 0.2s; }
+        .nav-link:hover, .nav-link.active { color: #dc2626; font-weight: 700; }
+        .profile { cursor: pointer; transition: transform 0.2s; }
+        .profile:hover { transform: scale(1.1); }
+        .profile svg { width: 2rem; height: 2rem; color: #4b5563; }
+
+        main { padding-top: 7rem; padding-bottom: 3rem; }
+ 
+        .title { font-size: 1.875rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+        .title svg { width: 1.5rem; height: 1.5rem; }
+        .section-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 1.5rem; }
+        .card-title { font-size: 1.25rem; font-weight: 700; margin-top: 0.5rem; color: #1f2937; }
+        .text-gray { color: #6b7280; }
+        .text-sm { font-size: 0.875rem; }
+        .text-xs { font-size: 0.75rem; }
+        .text-upper { font-size: 0.75rem; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; }
+        .text-indigo { color: #6366f1; font-weight: 600; font-size: 0.875rem; display: flex; align-items: center; gap: 0.25rem; }
+        .bold { font-weight: 700; }
+        .center { text-align: center; }
+
+        .flex { display: flex; }
+        .col { flex-direction: column; }
+        .row { flex-direction: row; }
+        .gap { gap: 1rem; }
+        .gap-sm { gap: 0.5rem; }
+        .gap-lg { gap: 2rem; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .flex-wrap { flex-wrap: wrap; }
+        .flex-1 { flex: 1; }
+        .shrink-0 { flex-shrink: 0; }
+        @media (min-width: 768px) { .md-row { flex-direction: row; } }
+        @media (min-width: 1024px) {
+            .lg-row { flex-direction: row; }
+            .lg-w-sidebar { width: 16rem; }
+        }
+
+        .input {
+            width: 100%; padding: 0.75rem 1rem; border-radius: 0.5rem;
+            background: #e5e7eb; border: none; outline: none;
+            transition: box-shadow 0.2s;
+        }
+        .input:focus { box-shadow: 0 0 0 2px #dc2626; }
+        @media (min-width: 768px) { .md-w-third { width: 33.33%; } }
+
+        .select-wrap { position: relative; display: inline-block; }
+        .select {
+            appearance: none; background: white; border: 1px solid #d1d5db;
+            color: #374151; padding: 0.5rem 2.5rem 0.5rem 1rem;
+            border-radius: 9999px; font-size: 0.875rem; cursor: pointer;
+            transition: border-color 0.2s;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236b7280'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+            background-repeat: no-repeat; background-position: right 0.75rem center; background-size: 1rem;
+        }
+        .select:hover, .select:focus { border-color: #6366f1; outline: none; }
+
+        .btn-reset {
+            padding: 0.5rem 1rem; border-radius: 9999px;
+            border: 1px solid #d1d5db; color: #4b5563;
+            background: transparent; cursor: pointer; transition: background 0.2s;
+            font-size: 0.875rem;
+        }
+        .btn-reset:hover { background: #f3f4f6; }
+
+        .filters { display: flex; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem; padding-bottom: 0.5rem; border-bottom: 1px solid #d1d5db; }
+        .filter-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem; }
+        .filter-tags.hidden { display: none; }
+        .filter-tag {
+            background: #e0e7ff; color: #4338ca; padding: 0.25rem 0.75rem;
+            border-radius: 9999px; font-size: 0.875rem; display: flex; align-items: center; gap: 0.5rem;
+        }
+        .filter-tag button { background: none; border: none; cursor: pointer; color: inherit; font-size: 1.25rem; line-height: 1; }
+        .filter-tag button:hover { color: #3730a3; }
+
+        .sidebar {
+            background: #f3f4f6; border-radius: 0.75rem; padding: 1rem;
+            position: sticky; top: 7rem;
+        }
+        .nav-list { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
+        .nav-item {
+            display: block; padding: 0.5rem 1rem; border-radius: 0.5rem;
+            text-decoration: none; color: #374151; transition: background 0.2s;
+        }
+        .nav-item:hover, .nav-item.active { background: #e5e7eb; font-weight: 600; color: #111827; }
+
+        .section { margin-bottom: 3rem; scroll-margin-top: 8rem; }
+        .cards {
+            display: flex; gap: 1.5rem; overflow-x: auto; padding-bottom: 1rem;
+            scroll-snap-type: x mandatory;
+        }
+        .cards::-webkit-scrollbar { height: 8px; }
+        .cards::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+        .cards::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 4px; }
+        .cards::-webkit-scrollbar-thumb:hover { background: #a8a8a8; }
+        .card {
+            min-width: 17.5rem; width: 17.5rem; height: 22rem;
+            background: white; border-radius: 1rem; padding: 1.5rem;
+            display: flex; flex-direction: column; justify-content: space-between;
+            border: 2px solid #e5e7eb; scroll-snap-align: start;
+            text-decoration: none; color: inherit;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        .card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 20px 25px rgba(0,0,0,0.1), 0 0 15px rgba(99,102,241,0.3);
+            border-color: #6366f1;
+        }
+        .card-img {
+            width: 100%; height: 120px; object-fit: cover; border-radius: 0.75rem;
+            margin-bottom: 0.75rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .card-content { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .badge { display: inline-block; background: #e0e7ff; color: #4338ca; padding: 0.25rem 0.75rem; border-radius: 1rem; font-size: 0.7rem; font-weight: 600; margin-bottom: 0.5rem; }
+
+        .footer {
+            background: #1f2937; color: #9ca3af;
+            padding: 2rem 0; text-align: center; font-size: 0.875rem;
+        }
+        .footer-links { margin-top: 1rem; display: flex; justify-content: center; gap: 1rem; }
+        .footer-links a { color: inherit; text-decoration: none; transition: color 0.2s; }
+        .footer-links a:hover { color: white; }
+
+        .hidden { display: none !important; }
+        .mb { margin-bottom: 1rem; }
+        .mb-lg { margin-bottom: 2rem; }
+        .mt { margin-top: 1rem; }
+        .mt-lg { margin-top: 2rem; }
+        .w-full { width: 100%; }
+        .dark { background: #111827; color: white; }
+        .gray-bg { background: #f3f4f6; }
+        .rounded { border-radius: 0.5rem; }
+        .shadow { box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .overflow-hidden { overflow: hidden; }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="wrap header-inner">
+            <a href="index.html" class="logo">
+                <div class="logo-box">&lt;</div>
+                <span class="logo-text">КонсПресс</span>
+            </a>
+            <nav class="nav">
+                <a href="glavnay.html" class="nav-link">Главная</a>
+                <a href="kurs.html" class="nav-link active">Курс</a>
+                <a href="spesial.html" class="nav-link">Специализация</a>
+                <a href="lickab.html" class="nav-link">ДО</a>
+            </nav>
+            <div class="profile">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="wrap">
+            <div class="flex col md-row justify-between items-center gap mb-lg">
+                <h1 class="title" onclick="window.scrollTo(0,0)">
+                    Все программы
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </h1>
+                <div class="md-w-third w-full">
+                    <input type="text" id="searchInput" placeholder="Поиск курса..." class="input">
+                </div>
+            </div>
+
+            <div class="filters">
+                <div class="select-wrap">
+                    <select id="filterProfession" class="select">
+                        <option value="all">Профессия</option>
+                        <option value="developer">Разработчик</option>
+                        <option value="designer">Дизайнер</option>
+                        <option value="manager">Менеджер</option>
+                        <option value="admin">Администратор</option>
+                    </select>
+                </div>
+                <div class="select-wrap">
+                    <select id="filterCourse" class="select">
+                        <option value="all">Курс</option>
+                        <option value="1">1 Курс</option>
+                        <option value="2">2 Курс</option>
+                        <option value="3">3 Курс</option>
+                        <option value="4">4 Курс</option>
+                    </select>
+                </div>
+                <div class="select-wrap">
+                    <select id="filterDifficulty" class="select">
+                        <option value="all">Уровень сложности</option>
+                        <option value="beginner">Новичок</option>
+                        <option value="intermediate">Средний</option>
+                        <option value="advanced">Продвинутый</option>
+                        <option value="expert">Эксперт</option>
+                    </select>
+                </div>
+                <div class="select-wrap">
+                    <select id="filterTopic" class="select">
+                        <option value="all">Тематика</option>
+                        <option value="programming">Программирование</option>
+                        <option value="design">Дизайн</option>
+                        <option value="games">Игры</option>
+                        <option value="web">Веб-разработка</option>
+                        <option value="mobile">Мобильная разработка</option>
+                    </select>
+                </div>
+                <div class="select-wrap">
+                    <select id="filterDuration" class="select">
+                        <option value="all">Длительность</option>
+                        <option value="short">До 1 месяца</option>
+                        <option value="medium">1-3 месяца</option>
+                        <option value="long">3-6 месяцев</option>
+                        <option value="year">Более 6 месяцев</option>
+                    </select>
+                </div>
+                <button onclick="resetFilters()" class="btn-reset">Сбросить</button>
+            </div>
+
+            <div id="activeFilters" class="filter-tags hidden">
+                <span class="text-sm text-gray">Активные фильтры:</span>
+                <div id="filterTags" class="flex gap-sm"></div>
+            </div>
+
+            <div class="flex col lg-row gap-lg">
+                <aside class="lg-w-sidebar shrink-0">
+                    <nav class="sidebar">
+                        <ul class="nav-list">
+                            <li><a href="#programming" class="nav-item">Программирование</a></li>
+                            <li><a href="#design" class="nav-item">Дизайн</a></li>
+                            <li><a href="#development" class="nav-item">Разработка</a></li>
+                            <li><a href="#games" class="nav-item">Игры</a></li>
+                            <li><a href="#engineering" class="nav-item">Инженерия</a></li>
+                            <li><a href="#pro" class="nav-item">Для профи</a></li>
+                            <li><a href="#newbie" class="nav-item">Для новичков</a></li>
+                            <li><a href="#admin" class="nav-item">Системный админ</a></li>
+                            <li><a href="#info" class="nav-item">Информационка</a></li>
+                        </ul>
+                    </nav>
+                </aside>
+
+                <div class="flex-1">
+                    <!-- Программирование -->
+                    <section id="programming" class="section" data-topic="programming">
+                        <h2 class="section-title">Программирование</h2>
+                        <div class="cards">
+                            <a href="#" class="card" data-profession="developer" data-course="1" data-difficulty="beginner" data-topic="programming" data-duration="short">
+                                <div><img src="https://cdn-icons-png.flaticon.com/512/6132/6132222.png" alt="C++" class="card-img"><span class="badge">Профессия</span><h3 class="card-title">Разработчик C++ с ИИ</h3><p class="text-sm text-gray">7 уроков с практикой</p><span class="text-indigo">Подробнее →</span></div>
+                            </a>
+                            <a href="#" class="card" data-profession="developer" data-course="2" data-difficulty="intermediate" data-topic="programming" data-duration="medium">
+                                <div><img src="https://cdn-icons-png.flaticon.com/512/5968/5968350.png" alt="Python" class="card-img"><span class="badge">Профессия</span><h3 class="card-title">Python - разработчик с ИИ</h3><p class="text-sm text-gray">13 уроков с практикой</p><span class="text-indigo">Подробнее →</span></div>
+                            </a>
+                            <a href="#" class="card" data-profession="developer" data-course="1" data-difficulty="beginner" data-topic="web" data-duration="short">
+                                <div><img src="https://cdn-icons-png.flaticon.com/512/919/919826.png" alt="JavaScript" class="card-img"><span class="badge">Профессия</span><h3 class="card-title">Фронтенд разработчик с ИИ</h3><p class="text-sm text-gray">7 уроков с практикой</p><span class="text-indigo">Подробнее →</span></div>
+                            </a>
+                            <a href="#" class="card" data-profession="developer" data-course="3" data-difficulty="advanced" data-topic="programming" data-duration="long">
+                                <div><img src="https://cdn-icons-png.flaticon.com/512/2103/2103633.png" alt="Алгоритмы" class="card-img"><span class="badge">Курс</span><h3 class="card-title">Алгоритмы и структуры</h3><p class="text-sm text-gray">20 уроков</p><span class="text-indigo">Подробнее →</span></div>
+                            </a>
+                            <a href="#" class="card" data-profession="developer" data-course="2" data-difficulty="intermediate" data-topic="programming" data-duration="medium">
+                                <div><img src="https://cdn-icons-png.flaticon.com/512/226/226777.png" alt="Java" class="card-img"><span class="badge">Профессия</span><h3 class="card-title">Java Разработчик</h3><p class="text-sm text-gray">15 уроков с практикой</p><span class="text-indigo">Подробнее →</span></div>
+                            </a>
+                        </div>
+                    </section>
+
+                    <!-- Дизайн -->
+                    <section id="design" class="section" data-topic="design">
+                        <h2 class="section-title">Дизайн</h2>
+                        <div class="cards">
+                            <a href="#" class="card" data-profession="designer" data-course="1" data-difficulty="beginner" data-topic="design" data-duration="medium">
+                                <div><img src="https://cdn-icons-png.flaticon.com/512/1055/1055687.png" alt="UX/UI" class="card-img"><span class="badge">Профессия</span><h3 class="card-title">UX/UI Дизайнер</h3><p class="text-sm text-gray">10 уроков с практикой</p><span class="text-indigo">Подробнее →</span></div>
+                            </a>
+                            <a href="#" class="card" data-profession="designer" data-course="1" data-difficulty="beginner" data-topic="design" data-duration="short">
+                                <div><img src="https://cdn-icons-png.flaticon.com/512/3145/3145767.png" alt="Графика" class="card-img"><span class="badge">Курс</span><h3 class="card-title">Графический дизайн</h3><p class="text-sm text-gray">8 уроков</p><span class="text-indigo">Подробнее →</span></div>
+                            </a>
+                            <a href="#" class="card" data-profession="designer" data-course="2" data-difficulty="intermediate" data-topic="design" data-duration="medium">
+                                <div><img src="https://cdn-icons-png.flaticon.com/512/1040/1040949.png" alt="3D" class="card-img"><span class="badge">Профессия</span><h3 class="card-title">3D Моделирование</h3><p class="text-sm text-gray">12 уроков с практикой</p><span class="text-indigo">Подробнее →</span></div>
+                            </a>
+                            <a href="#" class="card" data-profession="designer" data-course="1" data-difficulty="beginner" data-topic="web" data-duration="short">
+                                <div><img src="https://cdn-icons-png.flaticon.com/512/2583/2583297.png" alt="Web дизайн" class="card-img"><span class="badge">Тематика</span><h3 class="card-title">Веб-дизайн с нуля</h3><p class="text-sm text-gray">5 уроков</p><span class="text-indigo">Подробнее →</span></div>
+                            </a>
+                            <a href="#" class="card" data-profession="designer" data-course="2" data-difficulty="intermediate" data-topic="design" data-duration="medium">
+                                <div><img src="https://cdn-icons-png.flaticon.com/512/2077/2077628.png" alt="Motion" class="card-img"><span class="badge">Профессия</span><h3 class="card-title">Motion Дизайн</h3><p class="text-sm text-gray">9 уроков с практикой</p><span class="text-indigo">Подробнее →</span></div>
+                            </a>
+                        </div>
+                    </section>
+
+                    <!-- Игры -->
+                    <section id="games" class="section" data-topic="games">
+                        <h2 class="section-title">Игры</h2>
+                        <div class="cards">
+                            <a href="#" class="card" data-profession="developer" data-course="2" data-difficulty="intermediate" data-topic="games" data-duration="medium">
+                                <div><img src="https://cdn-icons-png.flaticon.com/512/731/731985.png" alt="Unity" class="card-img"><span class="badge">Профессия</span><h3 class="card-title">Unity Разработчик</h3><p class="text-sm text-gray">14 уроков с практикой</p><span class="text-indigo">Подробнее →</span></div>
+                            </a>
+                            <a href="#" class="card" data-profession="developer" data-course="3" data-difficulty="advanced" data-topic="games" data-duration="long">
+                                <div><img src="https://cdn-icons-png.flaticon.com/512/1875/1875707.png" alt="Unreal" class="card-img"><span class="badge">Профессия</span><h3 class="card-title">Unreal Engine 5</h3><p class="text-sm text-gray">16 уроков с практикой</p><span class="text-indigo">Подробнее →</span></div>
+                            </a>
+                            <a href="#" class="card" data-profession="designer" data-course="2" data-difficulty="intermediate" data-topic="games" data-duration="short">
+                                <div><img src="https://cdn-icons-png.flaticon.com/512/190/190147.png" alt="Game Design" class="card-img"><span class="badge">Курс</span><h3 class="card-title">Геймдизайн</h3><p class="text-sm text-gray">6 уроков</p><span class="text-indigo">Подробнее →</span></div>
+                            </a>
+                            <a href="#" class="card" data-profession="designer" data-course="2" data-difficulty="intermediate" data-topic="games" data-duration="medium">
+                                <div><img src="https://cdn-icons-png.flaticon.com/512/345/345997.png" alt="Level Design" class="card-img"><span class="badge">Профессия</span><h3 class="card-title">Level Design</h3><p class="text-sm text-gray">8 уроков с практикой</p><span class="text-indigo">Подробнее →</span></div>
+                            </a>
+                        </div>
+                    </section>
+
+                    <!-- Общее развитие -->
+                    <section id="development" class="section" data-topic="programming">
+                        <h2 class="section-title">Общее развитие</h2>
+                        <div class="cards">
+                            <a href="#" class="card" data-profession="developer" data-course="1" data-difficulty="beginner" data-topic="programming" data-duration="short">
+                                <div><img src="https://cdn-icons-png.flaticon.com/512/2490/2490587.png" alt="IT" class="card-img"><span class="badge">Для новичков</span><h3 class="card-title">Введение в IT</h3><p class="text-sm text-gray">4 урока</p><span class="text-indigo">Подробнее →</span></div>
+                            </a>
+                            <a href="#" class="card" data-profession="manager" data-course="1" data-difficulty="beginner" data-topic="programming" data-duration="short">
+                                <div><img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" alt="Soft Skills" class="card-img"><span class="badge">Тематика</span><h3 class="card-title">Soft Skills для айтишника</h3><p class="text-sm text-gray">5 уроков</p><span class="text-indigo">Подробнее →</span></div>
+                            </a>
+                            <a href="#" class="card" data-profession="developer" data-course="2" data-difficulty="intermediate" data-topic="programming" data-duration="medium">
+                                <div><img src="https://cdn-icons-png.flaticon.com/512/4210/4210412.png" alt="English" class="card-img"><span class="badge">Длительность</span><h3 class="card-title">Английский для программистов</h3><p class="text-sm text-gray">2 месяца</p><span class="text-indigo">Подробнее →</span></div>
+                            </a>
+                            <a href="#" class="card" data-profession="manager" data-course="2" data-difficulty="intermediate" data-topic="programming" data-duration="medium">
+                                <div><img src="https://cdn-icons-png.flaticon.com/512/2578/2578637.png" alt="Project Manager" class="card-img"><span class="badge">Профессия</span><h3 class="card-title">Менеджер проектов</h3><p class="text-sm text-gray">10 уроков с практикой</p><span class="text-indigo">Подробнее →</span></div>
+                            </a>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="wrap">
+            <p>&copy; 2025 КонсПресс Университет. Все права защищены.</p>
+            <div class="footer-links">
+                <a href="#">Политика конфиденциальности</a>
+                <a href="#">Контакты</a>
+                <a href="#">Поддержка</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const API_URL = window.location.origin;
+
+// Функции для работы с API
+async function apiRequest(url, options = {}) {
+  const response = await fetch(`${API_URL}${url}`, {
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers
+    },
+    credentials: 'include'
+  });
+  return response.json();
+}
+
+// Регистрация
+async function registerUser(data) {
+  return apiRequest('/api/register', {
+    method: 'POST',
+    body: JSON.stringify(data)
+  });
+}
+
+// Вход
+async function loginUser(email, password) {
+  return apiRequest('/api/login', {
+    method: 'POST',
+    body: JSON.stringify({ email, password })
+  });
+}
+
+// Выход
+async function logoutUser() {
+  return apiRequest('/api/logout', { method: 'POST' });
+}
+
+// Получить текущего пользователя
+async function getCurrentUser() {
+  return apiRequest('/api/me');
+}
+
+// Обновить профиль
+async function updateUserProfile(id, data) {
+  return apiRequest(`/api/users/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(data)
+  });
+}
+        const filters = {
+            profession: 'all', course: 'all', difficulty: 'all',
+            topic: 'all', duration: 'all'
+        };
+        const filterSelects = {
+            profession: document.getElementById('filterProfession'),
+            course: document.getElementById('filterCourse'),
+            difficulty: document.getElementById('filterDifficulty'),
+            topic: document.getElementById('filterTopic'),
+            duration: document.getElementById('filterDuration')
+        };
+
+        Object.keys(filterSelects).forEach(key => {
+            filterSelects[key].addEventListener('change', (e) => {
+                filters[key] = e.target.value;
+                applyFilters();
+                updateActiveFilters();
+            });
+        });
+
+        function applyFilters() {
+            const cards = document.querySelectorAll('.card');
+            cards.forEach(card => {
+                const match = Object.keys(filters).every(key => 
+                    filters[key] === 'all' || filters[key] === card.getAttribute(`data-${key}`)
+                );
+                card.style.display = match ? 'flex' : 'none';
+            });
+            document.querySelectorAll('section').forEach(section => {
+                const visible = [...section.querySelectorAll('.card')].some(c => c.style.display !== 'none');
+                section.style.display = visible ? 'block' : 'none';
+            });
+        }
+
+        function updateActiveFilters() {
+            const container = document.getElementById('filterTags');
+            const wrapper = document.getElementById('activeFilters');
+            container.innerHTML = '';
+            const labels = { profession:'Профессия', course:'Курс', difficulty:'Сложность', topic:'Тематика', duration:'Длительность' };
+            const values = {
+                profession: { developer:'Разработчик', designer:'Дизайнер', manager:'Менеджер', admin:'Администратор' },
+                course: { 1:'1 Курс', 2:'2 Курс', 3:'3 Курс', 4:'4 Курс' },
+                difficulty: { beginner:'Новичок', intermediate:'Средний', advanced:'Продвинутый', expert:'Эксперт' },
+                topic: { programming:'Программирование', design:'Дизайн', games:'Игры', web:'Веб', mobile:'Мобильная' },
+                duration: { short:'До 1 месяца', medium:'1-3 месяца', long:'3-6 месяцев', year:'Более 6 месяцев' }
+            };
+            let hasActive = false;
+            Object.keys(filters).forEach(key => {
+                if (filters[key] !== 'all') {
+                    hasActive = true;
+                    const tag = document.createElement('span');
+                    tag.className = 'filter-tag';
+                    tag.innerHTML = `${labels[key]}: ${values[key][filters[key]]} <button onclick="resetFilter('${key}')">×</button>`;
+                    container.appendChild(tag);
+                }
+            });
+            wrapper.classList.toggle('hidden', !hasActive);
+        }
+
+        function resetFilter(key) { filters[key] = 'all'; filterSelects[key].value = 'all'; applyFilters(); updateActiveFilters(); }
+        function resetFilters() {
+            Object.keys(filters).forEach(key => { filters[key] = 'all'; filterSelects[key].value = 'all'; });
+            applyFilters(); updateActiveFilters();
+        }
+
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            if (term.length > 1) {
+                document.querySelectorAll('.card').forEach(card => {
+                    const title = card.querySelector('h3').innerText.toLowerCase();
+                    if (title.includes(term)) {
+                        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        card.style.borderColor = '#ef4444';
+                        setTimeout(() => card.style.borderColor = '#e5e7eb', 2000);
+                    }
+                });
+            }
+        });
+
+        const sections = document.querySelectorAll('section');
+        const navItems = document.querySelectorAll('.nav-item');
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                if (pageYOffset >= section.offsetTop - 200) current = section.id;
+            });
+            navItems.forEach(item => {
+                item.classList.remove('active');
+                if (item.getAttribute('href')?.includes(current)) item.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>

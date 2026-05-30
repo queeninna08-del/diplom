@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>КонсПресс - Панель преподавателя</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Inter', sans-serif; background: #f9fafb; color: #1f2937; line-height: 1.5; }
+        .wrap { max-width: 1400px; margin: 0 auto; padding: 0 1.5rem; }
+        .flex { display: flex; }
+        .col { flex-direction: column; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .gap-2 { gap: 0.5rem; }
+        .gap-4 { gap: 1rem; }
+        .hidden { display: none !important; }
+        .w-full { width: 100%; }
+        .mt-2 { margin-top: 0.5rem; }
+        .mt-4 { margin-top: 1rem; }
+        .mb-2 { margin-bottom: 0.5rem; }
+        .mb-4 { margin-bottom: 1rem; }
+        .text-sm { font-size: 0.875rem; }
+        .text-center { text-align: center; }
+        .bold { font-weight: 700; }
+
+        .header {
+            position: fixed; top: 0; left: 0; width: 100%;
+            background: rgba(255,255,255,0.95); backdrop-filter: blur(10px);
+            padding: 1rem 1.5rem; display: flex; justify-content: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05); z-index: 1000;
+        }
+        .header-inner { width: 100%; max-width: 1400px; display: flex; justify-content: space-between; align-items: center; }
+        .logo { display: flex; align-items: center; gap: 0.5rem; text-decoration: none; color: inherit; }
+        .logo-box { width: 2.5rem; height: 2.5rem; background: #dc2626; color: white; display: flex; align-items: center; justify-content: center; border-radius: 0.5rem; font-weight: 700; font-size: 1.25rem; }
+        .logo-text { font-weight: 700; font-size: 1.125rem; }
+        @media (max-width: 640px) { .logo-text { display: none; } }
+        .nav { display: none; gap: 2rem; font-weight: 500; }
+        @media (min-width: 768px) { .nav { display: flex; } }
+        .nav-link { text-decoration: none; color: inherit; transition: color 0.2s; }
+        .nav-link:hover, .nav-link.active { color: #dc2626; font-weight: 700; }
+        .profile-icon { cursor: pointer; }
+
+        main { padding-top: 7rem; padding-bottom: 3rem; }
+        .card { background: white; border-radius: 1.25rem; box-shadow: 0 4px 12px rgba(0,0,0,0.05); border: 1px solid #e5e7eb; padding: 1.5rem; }
+        .card-header { font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+        .btn { padding: 0.6rem 1rem; border-radius: 0.75rem; font-weight: 600; font-size: 0.875rem; cursor: pointer; transition: all 0.2s; border: none; text-align: center; }
+        .btn-primary { background: #dc2626; color: white; }
+        .btn-primary:hover { background: #b91c1c; transform: translateY(-1px); }
+        .btn-outline { background: white; border: 1px solid #e5e7eb; color: #374151; }
+        .btn-outline:hover { background: #f9fafb; border-color: #dc2626; }
+        .btn-success { background: #22c55e; color: white; }
+        .btn-success:hover { background: #16a34a; }
+        .btn-warning { background: #f59e0b; color: white; }
+        .btn-warning:hover { background: #d97706; }
+        .btn-sm { padding: 0.3rem 0.75rem; font-size: 0.75rem; }
+
+        .input, .select { width: 100%; padding: 0.6rem 1rem; border-radius: 0.75rem; border: 1px solid #e2e8f0; background: white; font-size: 0.875rem; outline: none; transition: all 0.2s; }
+        .input:focus, .select:focus { border-color: #dc2626; box-shadow: 0 0 0 3px rgba(220,38,38,0.1); }
+        .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; }
+        @media (min-width: 1024px) { .lg-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 1.5rem; } .lg-col-4 { grid-column: span 4; } .lg-col-8 { grid-column: span 8; } }
+
+        .course-card, .group-card { background: #f9fafb; border-radius: 1rem; padding: 1rem; border: 1px solid #e5e7eb; }
+        .student-row { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; border-bottom: 1px solid #e5e7eb; flex-wrap: wrap; gap: 0.5rem; }
+        .student-row:last-child { border-bottom: none; }
+        .badge { display: inline-block; padding: 0.25rem 0.6rem; border-radius: 9999px; font-size: 0.7rem; font-weight: 600; }
+        .badge-success { background: #d1fae5; color: #065f46; }
+        .badge-warning { background: #fed7aa; color: #92400e; }
+        .online-dot { width: 0.6rem; height: 0.6rem; background: #22c55e; border-radius: 50%; display: inline-block; margin-right: 0.4rem; animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+        .video-box { background: #1a1a2e; border-radius: 1rem; overflow: hidden; aspect-ratio: 16/9; position: relative; }
+        .video-box video { width: 100%; height: 100%; object-fit: cover; background: #0f0f1a; }
+        .stream-controls { position: absolute; bottom: 1rem; left: 1rem; right: 1rem; display: flex; gap: 0.75rem; justify-content: center; background: rgba(0,0,0,0.6); padding: 0.5rem; border-radius: 2rem; backdrop-filter: blur(8px); }
+        .stream-badge { position: absolute; top: 1rem; left: 1rem; background: #dc2626; color: white; padding: 0.25rem 0.75rem; border-radius: 2rem; font-size: 0.7rem; font-weight: 600; display: flex; align-items: center; gap: 0.3rem; }
+
+        .modal-back { position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); z-index: 2000; display: none; justify-content: center; align-items: center; }
+        .modal-back.active { display: flex; }
+        .modal { background: white; border-radius: 1.5rem; max-width: 550px; width: 90%; padding: 1.5rem; max-height: 85vh; overflow-y: auto; }
+
+        .file-preview { background: #f3f4f6; border-radius: 0.75rem; padding: 1rem; margin: 1rem 0; text-align: center; }
+        .file-preview img { max-width: 100%; max-height: 300px; border-radius: 0.5rem; }
+        .file-preview iframe { width: 100%; height: 400px; border: none; border-radius: 0.5rem; }
+
+        .footer { background: #1f2937; color: #9ca3af; padding: 2rem 0; text-align: center; font-size: 0.875rem; margin-top: 3rem; }
+        .footer-links { margin-top: 1rem; display: flex; justify-content: center; gap: 1rem; }
+        .footer-links a { color: inherit; text-decoration: none; }
+        .footer-links a:hover { color: white; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-inner">
+            <a href="glavnay.html" class="logo"><div class="logo-box">&lt;</div><span class="logo-text">КонсПресс</span></a>
+            <nav class="nav">
+                <a href="glavnay.html" class="nav-link">Главная</a>
+                <a href="kurs.html" class="nav-link">Курс</a>
+                <a href="spesial.html" class="nav-link">Специализация</a>
+                <a href="lickab.html" class="nav-link active">ДО</a>
+            </nav>
+            <div class="profile-icon" id="logoutBtn">
+                <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                </svg>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="wrap">
+            <div class="flex justify-between items-center mb-4">
+                <div>
+                    <h1 class="bold" style="font-size: 1.8rem;">👨‍🏫 Панель преподавателя</h1>
+                    <p class="text-sm text-gray" id="teacherName">Алексей Владимирович</p>
+                </div>
+                <div class="flex gap-2">
+                    <span class="badge badge-success" id="onlineCount">🟢 Онлайн: 0</span>
+                </div>
+            </div>
+
+            <div class="lg-grid">
+                <div class="lg-col-4">
+                    <div class="card mb-4">
+                        <div class="card-header">📡 Прямая трансляция</div>
+                        <div class="video-box" id="videoBox">
+                            <video id="localStreamVideo" autoplay muted playsinline></video>
+                            <div class="stream-badge" id="streamBadge" style="background:#4b5563;">⏹️ Трансляция не ведётся</div>
+                            <div class="stream-controls">
+                                <button class="btn btn-sm btn-outline" id="recordStreamBtn" style="display: none;">🔴 Запись</button>
+                                <button class="btn btn-sm btn-primary" id="startStreamBtn">🎥 Начать трансляцию</button>
+                                <button class="btn btn-sm btn-outline hidden" id="stopStreamBtn">⏹️ Остановить</button>
+                            </div>
+                        </div>
+                        <p class="text-sm text-gray mt-2" id="viewerCount">👥 Зрителей: 0</p>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            📚 Мои курсы
+                            <button class="btn btn-sm btn-outline" id="addCourseBtn">+ Добавить курс</button>
+                        </div>
+                        <div id="coursesList" class="flex col gap-2"></div>
+                    </div>
+
+                    <div class="card mt-4">
+                        <div class="card-header">
+                            👥 Группы
+                            <button class="btn btn-sm btn-outline" id="addGroupBtn">+ Добавить группу</button>
+                        </div>
+                        <div id="groupsList" class="flex col gap-2"></div>
+                    </div>
+                </div>
+
+                <div class="lg-col-8">
+                    <div class="card">
+                        <div class="card-header">
+                            📋 Работы студентов
+                            <div class="flex gap-2">
+                                <select id="filterCourseSelect" class="input" style="width: auto;">
+                                    <option value="all">Все курсы</option>
+                                </select>
+                                <select id="filterGroupSelect" class="input" style="width: auto;">
+                                    <option value="all">Все группы</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div id="submissionsList" class="flex col">
+                            <div class="text-center text-gray" style="padding: 2rem;">Загрузка работ...</div>
+                        </div>
+                    </div>
+
+                    <div class="card mt-4">
+                        <div class="card-header">
+                            🟢 Студенты онлайн
+                            <span id="onlineStudentsCount" class="badge badge-success">0</span>
+                        </div>
+                        <div id="onlineStudentsList" class="flex col gap-1">
+                            <p class="text-sm text-gray">Нет активных студентов</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="wrap">
+            <p>&copy; 2025 КонсПресс Университет. Панель преподавателя.</p>
+            <div class="footer-links"><a href="#">Техподдержка</a><a href="#">Правила</a></div>
+        </div>
+    </footer>
+
+    <!-- Модалка добавления курса -->
+    <div id="courseModal" class="modal-back">
+        <div class="modal">
+            <h3 class="bold mb-2">➕ Новый курс</h3>
+            <input type="text" id="courseNameInput" class="input mb-2" placeholder="Название курса">
+            <textarea id="courseDescInput" class="input mb-2" rows="2" placeholder="Описание курса"></textarea>
+            <div class="flex gap-2 justify-end">
+                <button class="btn btn-outline" onclick="closeModal('courseModal')">Отмена</button>
+                <button class="btn btn-primary" id="saveCourseBtn">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модалка добавления группы -->
+    <div id="groupModal" class="modal-back">
+        <div class="modal">
+            <h3 class="bold mb-2">👥 Новая группа</h3>
+            <input type="text" id="groupNameInput" class="input mb-2" placeholder="Название группы">
+            <select id="groupCourseSelect" class="input mb-2">
+                <option value="">Выберите курс</option>
+            </select>
+            <div class="flex gap-2 justify-end">
+                <button class="btn btn-outline" onclick="closeModal('groupModal')">Отмена</button>
+                <button class="btn btn-primary" id="saveGroupBtn">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модалка оценки работы (с просмотром файла) -->
+    <div id="gradeModal" class="modal-back">
+        <div class="modal">
+            <h3 class="bold mb-2">📝 Оценить работу</h3>
+            <p id="gradeStudentName" class="text-sm mb-1"></p>
+            <p id="gradeWorkTitle" class="text-sm text-gray mb-2"></p>
+            
+            <!-- Блок с файлом -->
+            <div id="filePreviewArea" class="file-preview hidden">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="bold">📎 Прикреплённый файл</span>
+                    <button id="downloadFileBtn" class="btn btn-sm btn-outline">⬇️ Скачать</button>
+                </div>
+                <div id="filePreviewContent"></div>
+            </div>
+            
+            <div class="mt-2">
+                <label class="text-sm bold">Оценка (0-100)</label>
+                <input type="number" id="gradeValue" class="input mt-1" placeholder="Оценка" min="0" max="100">
+            </div>
+            <div class="mt-2">
+                <label class="text-sm bold">Комментарий к работе</label>
+                <textarea id="gradeComment" class="input mt-1" rows="3" placeholder="Напишите комментарий для студента..."></textarea>
+            </div>
+            <div class="flex gap-2 justify-end mt-4">
+                <button class="btn btn-outline" onclick="closeModal('gradeModal')">Отмена</button>
+                <button class="btn btn-primary" id="submitGradeBtn">Сохранить оценку</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = window.location.origin;
+
+// Функции для работы с API
+async function apiRequest(url, options = {}) {
+  const response = await fetch(`${API_URL}${url}`, {
+    ...options,
+    headers: {
+      'Content-Type': 'application/json',
+      ...options.headers
+    },
+    credentials: 'include'
+  });
+  return response.json();
+}
+
+// Регистрация
+async function registerUser(data) {
+  return apiRequest('/api/register', {
+    method: 'POST',
+    body: JSON.stringify(data)
+  });
+}
+
+// Вход
+async function loginUser(email, password) {
+  return apiRequest('/api/login', {
+    method: 'POST',
+    body: JSON.stringify({ email, password })
+  });
+}
+
+// Выход
+async function logoutUser() {
+  return apiRequest('/api/logout', { method: 'POST' });
+}
+
+// Получить текущего пользователя
+async function getCurrentUser() {
+  return apiRequest('/api/me');
+}
+
+// Обновить профиль
+async function updateUserProfile(id, data) {
+  return apiRequest(`/api/users/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(data)
+  });
+}
+        // ========== ХРАНИЛИЩЕ ДАННЫХ ПРЕПОДАВАТЕЛЯ ==========
+        let teacherData = {
+            courses: [],
+            groups: [],
+            submissions: [],
+            onlineStudents: []
+        };
+
+        let currentTeacher = { name: "Алексей Владимирович", id: 1 };
+        let mediaStream = null;
+        let isStreaming = false;
+        let viewerInterval = null;
+        let currentViewers = 0;
+        let currentGradeSubId = null;
+        let currentFileData = null; // { name, type, dataUrl }
+
+        // Загрузка данных из localStorage
+        function loadTeacherData() {
+            const saved = localStorage.getItem('consPress_teacherData_v2');
+            if (saved) {
+                teacherData = JSON.parse(saved);
+            } else {
+                // Создаём тестовые данные с файлами
+                teacherData = {
+                    courses: [
+                        { id: 1, name: "Программирование на C++", description: "Базовый курс по C++" },
+                        { id: 2, name: "Веб-разработка (React)", description: "Современный фронтенд" }
+                    ],
+                    groups: [
+                        { id: 1, name: "ИВТ-21", courseId: 1 },
+                        { id: 2, name: "ПИ-22", courseId: 2 }
+                    ],
+                    submissions: [
+                        { id: 1, studentName: "Иванов Иван", studentId: 1, courseId: 1, groupName: "ИВТ-21", title: "Лабораторная работа №1", fileName: "lab1_cpp.pdf", fileType: "application/pdf", fileData: null, grade: 85, comment: "Хорошая работа! Но есть небольшие замечания по оформлению.", status: "checked", submittedAt: "2025-04-02 10:30" },
+                        { id: 2, studentName: "Петрова Анна", studentId: 2, courseId: 1, groupName: "ИВТ-21", title: "Курсовой проект", fileName: "coursework_anna.docx", fileType: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", fileData: null, grade: null, comment: null, status: "pending", submittedAt: "2025-04-03 09:15" },
+                        { id: 3, studentName: "Сидоров Алексей", studentId: 3, courseId: 2, groupName: "ПИ-22", title: "Задание по React", fileName: "react_task.png", fileType: "image/png", fileData: null, grade: 92, comment: "Отлично! Чистый код, хорошая архитектура.", status: "checked", submittedAt: "2025-04-01 14:20" }
+                    ],
+                    onlineStudents: [
+                        { id: 1, name: "Иванов Иван", group: "ИВТ-21" },
+                        { id: 2, name: "Петрова Анна", group: "ИВТ-21" }
+                    ]
+                };
+                saveTeacherData();
+            }
+            updateUI();
+        }
+
+        function saveTeacherData() {
+            localStorage.setItem('consPress_teacherData_v2', JSON.stringify(teacherData));
+        }
+
+        function updateUI() {
+            document.getElementById('teacherName').innerHTML = `${currentTeacher.name} <span class="badge badge-success">Преподаватель</span>`;
+            updateCoursesList();
+            updateGroupsList();
+            updateFilterOptions();
+            updateSubmissionsList();
+            updateOnlineStudents();
+            updateOnlineCount();
+        }
+
+        function updateCoursesList() {
+            const container = document.getElementById('coursesList');
+            if (teacherData.courses.length === 0) {
+                container.innerHTML = '<p class="text-sm text-gray">Нет курсов. Добавьте первый курс</p>';
+                return;
+            }
+            container.innerHTML = teacherData.courses.map(course => `
+                <div class="course-card">
+                    <div class="flex justify-between items-center">
+                        <div><strong>${escapeHtml(course.name)}</strong><p class="text-sm text-gray">${escapeHtml(course.description || '')}</p></div>
+                        <div class="flex gap-1">
+                            <button class="btn btn-sm btn-outline" onclick="editCourse(${course.id})">✏️</button>
+                            <button class="btn btn-sm btn-outline" onclick="deleteCourse(${course.id})">🗑️</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateGroupsList() {
+            const container = document.getElementById('groupsList');
+            if (teacherData.groups.length === 0) {
+                container.innerHTML = '<p class="text-sm text-gray">Нет групп. Добавьте группу</p>';
+                return;
+            }
+            container.innerHTML = teacherData.groups.map(group => {
+                const course = teacherData.courses.find(c => c.id === group.courseId);
+                return `
+                    <div class="group-card">
+                        <div class="flex justify-between items-center">
+                            <div><strong>${escapeHtml(group.name)}</strong><br><span class="text-sm text-gray">${course ? course.name : 'Без курса'}</span></div>
+                            <button class="btn btn-sm btn-outline" onclick="deleteGroup(${group.id})">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateFilterOptions() {
+            const courseSelect = document.getElementById('filterCourseSelect');
+            const groupSelect = document.getElementById('filterGroupSelect');
+            courseSelect.innerHTML = '<option value="all">Все курсы</option>' + teacherData.courses.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+            groupSelect.innerHTML = '<option value="all">Все группы</option>' + teacherData.groups.map(g => `<option value="${g.name}">${escapeHtml(g.name)}</option>`).join('');
+            
+            const modalGroupSelect = document.getElementById('groupCourseSelect');
+            if (modalGroupSelect) {
+                modalGroupSelect.innerHTML = '<option value="">Выберите курс</option>' + teacherData.courses.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+            }
+        }
+
+        function updateSubmissionsList() {
+            const filterCourse = document.getElementById('filterCourseSelect').value;
+            const filterGroup = document.getElementById('filterGroupSelect').value;
+            
+            let filtered = [...teacherData.submissions];
+            if (filterCourse !== 'all') filtered = filtered.filter(s => s.courseId == filterCourse);
+            if (filterGroup !== 'all') filtered = filtered.filter(s => s.groupName === filterGroup);
+            
+            const container = document.getElementById('submissionsList');
+            if (filtered.length === 0) {
+                container.innerHTML = '<div class="text-center text-gray" style="padding: 2rem;">Нет работ для отображения</div>';
+                return;
+            }
+            
+            container.innerHTML = filtered.map(sub => `
+                <div class="student-row">
+                    <div style="flex: 2;">
+                        <div class="bold">${escapeHtml(sub.studentName)}</div>
+                        <div class="text-sm text-gray">${escapeHtml(sub.title)} • ${escapeHtml(sub.groupName)}</div>
+                        <div class="text-xs text-gray">📅 ${sub.submittedAt}</div>
+                        ${sub.fileName ? `<div class="text-xs text-gray mt-1">📎 ${escapeHtml(sub.fileName)}</div>` : ''}
+                        ${sub.comment ? `<div class="text-sm mt-1">💬 ${escapeHtml(sub.comment)}</div>` : ''}
+                    </div>
+                    <div class="flex col items-end gap-1">
+                        ${sub.grade !== null ? `<span class="badge ${sub.grade >= 60 ? 'badge-success' : 'badge-warning'}">🎓 ${sub.grade}</span>` : '<span class="badge badge-warning">⏳ Не проверено</span>'}
+                        <div class="flex gap-1">
+                            <button class="btn btn-sm btn-outline" onclick="openGradeModal(${sub.id})">✏️ Оценить</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateOnlineStudents() {
+            const container = document.getElementById('onlineStudentsList');
+            if (teacherData.onlineStudents.length === 0) {
+                container.innerHTML = '<p class="text-sm text-gray">Нет активных студентов</p>';
+                document.getElementById('onlineStudentsCount').innerText = '0';
+                return;
+            }
+            container.innerHTML = teacherData.onlineStudents.map(s => `
+                <div class="flex justify-between items-center p-2 bg-gray-50 rounded-lg">
+                    <div><span class="online-dot"></span> ${escapeHtml(s.name)}</div>
+                    <span class="text-sm text-gray">${escapeHtml(s.group)}</span>
+                </div>
+            `).join('');
+            document.getElementById('onlineStudentsCount').innerText = teacherData.onlineStudents.length;
+        }
+
+        function updateOnlineCount() {
+            document.getElementById('onlineCount').innerHTML = `🟢 Онлайн: ${teacherData.onlineStudents.length}`;
+        }
+
+        // CRUD операции
+        function addCourse(name, description) {
+            const newId = Date.now();
+            teacherData.courses.push({ id: newId, name, description });
+            saveTeacherData();
+            updateUI();
+        }
+
+        function editCourse(id) {
+            const course = teacherData.courses.find(c => c.id === id);
+            if (course) {
+                const newName = prompt("Новое название курса:", course.name);
+                if (newName) course.name = newName;
+                const newDesc = prompt("Новое описание:", course.description || "");
+                if (newDesc !== null) course.description = newDesc;
+                saveTeacherData();
+                updateUI();
+            }
+        }
+
+        function deleteCourse(id) {
+            if (confirm("Удалить курс? Все связанные группы и работы останутся без привязки")) {
+                teacherData.courses = teacherData.courses.filter(c => c.id !== id);
+                saveTeacherData();
+                updateUI();
+            }
+        }
+
+        function addGroup(name, courseId) {
+            const newId = Date.now();
+            teacherData.groups.push({ id: newId, name, courseId: parseInt(courseId) });
+            saveTeacherData();
+            updateUI();
+        }
+
+        function deleteGroup(id) {
+            if (confirm("Удалить группу?")) {
+                teacherData.groups = teacherData.groups.filter(g => g.id !== id);
+                saveTeacherData();
+                updateUI();
+            }
+        }
+
+        function updateSubmissionGrade(subId, grade, comment) {
+            const sub = teacherData.submissions.find(s => s.id === subId);
+            if (sub) {
+                sub.grade = grade;
+                sub.comment = comment;
+                sub.status = "checked";
+                saveTeacherData();
+                updateSubmissionsList();
+                alert("✅ Оценка и комментарий сохранены!");
+            }
+        }
+
+        // Открытие модалки с возможностью просмотра файла
+        function openGradeModal(subId) {
+            const sub = teacherData.submissions.find(s => s.id === subId);
+            if (sub) {
+                currentGradeSubId = subId;
+                document.getElementById('gradeStudentName').innerHTML = `👨‍🎓 ${escapeHtml(sub.studentName)}`;
+                document.getElementById('gradeWorkTitle').innerHTML = `📄 ${escapeHtml(sub.title)}`;
+                document.getElementById('gradeValue').value = sub.grade !== null ? sub.grade : '';
+                document.getElementById('gradeComment').value = sub.comment || '';
+                
+                // Обработка файла
+                const fileArea = document.getElementById('filePreviewArea');
+                const fileContent = document.getElementById('filePreviewContent');
+                
+                if (sub.fileName && sub.fileData) {
+                    fileArea.classList.remove('hidden');
+                    const fileExt = sub.fileName.split('.').pop().toLowerCase();
+                    const fileUrl = sub.fileData;
+                    
+                    if (fileExt === 'png' || fileExt === 'jpg' || fileExt === 'jpeg' || fileExt === 'gif' || fileExt === 'svg') {
+                        fileContent.innerHTML = `<img src="${fileUrl}" alt="${sub.fileName}" style="max-width:100%; max-height:300px; border-radius:0.5rem;">`;
+                    } else if (fileExt === 'pdf') {
+                        fileContent.innerHTML = `<iframe src="${fileUrl}" style="width:100%; height:300px; border:none; border-radius:0.5rem;"></iframe>`;
+                    } else if (fileExt === 'txt' || fileExt === 'js' || fileExt === 'html' || fileExt === 'css' || fileExt === 'py' || fileExt === 'cpp') {
+                        fetch(fileUrl).then(res => res.text()).then(text => {
+                            fileContent.innerHTML = `<pre style="background:#1e293b; color:#e2e8f0; padding:0.75rem; border-radius:0.5rem; overflow-x:auto; font-size:0.75rem;">${escapeHtml(text)}</pre>`;
+                        }).catch(() => fileContent.innerHTML = `<p class="text-sm text-gray">Не удалось загрузить содержимое файла</p>`);
+                    } else {
+                        fileContent.innerHTML = `<p class="text-sm text-gray">📄 Файл: ${escapeHtml(sub.fileName)} (предпросмотр не доступен)</p>`;
+                    }
+                    
+                    // Кнопка скачивания
+                    const downloadBtn = document.getElementById('downloadFileBtn');
+                    downloadBtn.onclick = () => {
+                        const link = document.createElement('a');
+                        link.href = fileUrl;
+                        link.download = sub.fileName;
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                    };
+                } else {
+                    fileArea.classList.add('hidden');
+                    fileContent.innerHTML = '';
+                }
+                
+                document.getElementById('gradeModal').classList.add('active');
+            }
+        }
+
+        // Трансляция
+        async function startStream() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+                const video = document.getElementById('localStreamVideo');
+                video.srcObject = stream;
+                mediaStream = stream;
+                isStreaming = true;
+                document.getElementById('startStreamBtn').classList.add('hidden');
+                document.getElementById('stopStreamBtn').classList.remove('hidden');
+                document.getElementById('streamBadge').innerHTML = '🔴 Трансляция идёт';
+                document.getElementById('streamBadge').style.background = '#dc2626';
+                
+                currentViewers = Math.floor(Math.random() * 15) + 3;
+                document.getElementById('viewerCount').innerHTML = `👥 Зрителей: ${currentViewers}`;
+                if (viewerInterval) clearInterval(viewerInterval);
+                viewerInterval = setInterval(() => {
+                    if (isStreaming) {
+                        currentViewers += Math.floor(Math.random() * 3) - 1;
+                        currentViewers = Math.max(0, currentViewers);
+                        document.getElementById('viewerCount').innerHTML = `👥 Зрителей: ${currentViewers}`;
+                    }
+                }, 5000);
+            } catch (err) {
+                alert("Ошибка доступа к камере: " + err.message);
+            }
+        }
+
+        function stopStream() {
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+                const video = document.getElementById('localStreamVideo');
+                video.srcObject = null;
+                mediaStream = null;
+            }
+            isStreaming = false;
+            document.getElementById('startStreamBtn').classList.remove('hidden');
+            document.getElementById('stopStreamBtn').classList.add('hidden');
+            document.getElementById('streamBadge').innerHTML = '⏹️ Трансляция не ведётся';
+            document.getElementById('streamBadge').style.background = '#4b5563';
+            if (viewerInterval) clearInterval(viewerInterval);
+            document.getElementById('viewerCount').innerHTML = `👥 Зрителей: 0`;
+        }
+
+        function escapeHtml(str) { if (!str) return ''; return str.replace(/[&<>]/g, function(m) { if (m === '&') return '&amp;'; if (m === '<') return '&lt;'; if (m === '>') return '&gt;'; return m; }); }
+        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+let mediaRecorder = null;
+let recordedChunks = [];
+let isRecording = false;
+
+async function startRecording() {
+    if (!mediaStream) {
+        alert('Сначала начните трансляцию');
+        return;
+    }
+    
+    recordedChunks = [];
+    const mimeType = MediaRecorder.isTypeSupported('video/webm') ? 'video/webm' : 'video/mp4';
+    mediaRecorder = new MediaRecorder(mediaStream, { mimeType });
+    
+    mediaRecorder.ondataavailable = (e) => {
+        if (e.data.size > 0) recordedChunks.push(e.data);
+    };
+    
+    mediaRecorder.onstop = async () => {
+        const blob = new Blob(recordedChunks, { type: mimeType });
+        const formData = new FormData();
+        formData.append('recording', blob, `lecture_${Date.now()}.webm`);
+        formData.append('courseId', document.getElementById('filterCourseSelect')?.value || '1');
+        formData.append('title', `Лекция от ${new Date().toLocaleString()}`);
+        
+        const response = await fetch('/api/recordings/upload', {
+            method: 'POST',
+            body: formData,
+            credentials: 'include'
+        });
+        
+        if (response.ok) {
+            alert('✅ Запись сохранена! Студенты могут её посмотреть в разделе "Записи лекций"');
+        }
+    };
+    
+    mediaRecorder.start(1000);
+    isRecording = true;
+    document.getElementById('recordStreamBtn').innerHTML = '⏹️ Остановить запись';
+}
+
+function stopRecording() {
+    if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+        isRecording = false;
+        document.getElementById('recordStreamBtn').innerHTML = '🔴 Запись';
+    }
+}
+
+// Изменяем startStream, чтобы показывать кнопку записи
+const originalStartStream = startStream;
+startStream = async function() {
+    await originalStartStream();
+    document.getElementById('recordStreamBtn').style.display = 'inline-flex';
+};
+
+// Останавливаем запись при остановке трансляции
+const originalStopStream = stopStream;
+stopStream = function() {
+    if (isRecording) stopRecording();
+    originalStopStream();
+    document.getElementById('recordStreamBtn').style.display = 'none';
+};
+
+document.getElementById('recordStreamBtn').onclick = () => {
+    if (isRecording) stopRecording();
+    else startRecording();
+};
+
+        // Инициализация событий
+        document.getElementById('addCourseBtn').onclick = () => document.getElementById('courseModal').classList.add('active');
+        document.getElementById('addGroupBtn').onclick = () => { updateFilterOptions(); document.getElementById('groupModal').classList.add('active'); };
+        document.getElementById('saveCourseBtn').onclick = () => {
+            const name = document.getElementById('courseNameInput').value.trim();
+            const desc = document.getElementById('courseDescInput').value;
+            if (name) { addCourse(name, desc); closeModal('courseModal'); document.getElementById('courseNameInput').value = ''; document.getElementById('courseDescInput').value = ''; }
+            else alert("Введите название курса");
+        };
+        document.getElementById('saveGroupBtn').onclick = () => {
+            const name = document.getElementById('groupNameInput').value.trim();
+            const courseId = document.getElementById('groupCourseSelect').value;
+            if (name && courseId) { addGroup(name, courseId); closeModal('groupModal'); document.getElementById('groupNameInput').value = ''; }
+            else alert("Выберите курс и введите название группы");
+        };
+        document.getElementById('submitGradeBtn').onclick = () => {
+            const grade = parseInt(document.getElementById('gradeValue').value);
+            const comment = document.getElementById('gradeComment').value;
+            if (isNaN(grade) || grade < 0 || grade > 100) alert("Введите оценку от 0 до 100");
+            else if (currentGradeSubId) { updateSubmissionGrade(currentGradeSubId, grade, comment); closeModal('gradeModal'); }
+        };
+        document.getElementById('startStreamBtn').onclick = startStream;
+        document.getElementById('stopStreamBtn').onclick = stopStream;
+        document.getElementById('filterCourseSelect').onchange = () => updateSubmissionsList();
+        document.getElementById('filterGroupSelect').onchange = () => updateSubmissionsList();
+        document.getElementById('logoutBtn').onclick = () => { if (confirm("Выйти?")) window.location.href = "lickab.html"; };
+        
+        loadTeacherData();
+    </script>
+</body>
+</html>
